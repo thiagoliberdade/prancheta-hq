@@ -4,7 +4,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
 <div class="board"><div class="clip" aria-hidden="true"><i></i></div>
-<nav aria-label="Páginas"><a href="index.html">Início</a><a href="atleta.html" aria-current="page">Crie seu atleta</a></nav>
+<nav aria-label="Menu principal">
+    <a href="index.html" aria-label="Início">Início</a>
+    <details name="menu"><summary>Equipes</summary><div><a href="index.html#equipes">Escolas</a><a href="index.html#jogadores">Jogadores</a><a href="index.html#duelo">Frente a frente</a></div></details>
+    <details name="menu"><summary>Vôlei</summary><div><a href="index.html#posicoes">Posições</a><a href="index.html#dicas">Dicas e rodízio</a><a href="index.html#tatica">Sua tática</a><a href="index.html#numeros">Infográficos</a></div></details>
+    <details name="menu"><summary>Anime</summary><div><a href="index.html#temporadas">Por onde começar</a><a href="index.html#assistir">Ver e ler</a><a href="index.html#curiosidades">Curiosidades</a></div></details>
+    <a href="index.html#teste">Quiz</a>
+    <details name="menu"><summary>Criar</summary><div><a href="atleta.html" aria-current="page">Atleta 3D</a><a href="downloads.html">Downloads e paper toys</a></div></details>
+  </nav>
 <main><section class="page">
 <h1>Crie seu atleta</h1>
 <p>Monte um jogador original para a sua equipe. Escolha as cores, o nome, o número e a pose.</p>
@@ -26,4 +33,5 @@
 <label>Porte físico <input type="range" name="build" min=".9" max="1.18" step=".01"></label>
 <div class="wide"><button class="btn" type="button" id="back">Ver costas</button><button class="btn ghost" type="button" id="png">Baixar imagem</button></div>
 <p class="wide small" id="saved" aria-live="polite"></p>
-</form></div></section></main></div><script src="atleta.js"></script></body></html>
+</form></div></section></main></div><script src="menu.js"></script>
+<script src="atleta.js"></script></body></html>

@@ -7,3 +7,5 @@ Site estático, sem instalação: abra `index.html` no navegador. Os textos, os 
 - `atleta.html`: criador de atleta original em 3D, com camisa, nome, número e cores.
 
 O projeto não hospeda capítulos, episódios nem imagens da obra. A página traz links para serviços e editoras licenciados.
+
+Paper toys: `python3 papertoys.py` gera de novo os PDFs e SVGs em `paper-toys/`.
