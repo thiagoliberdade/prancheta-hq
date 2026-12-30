@@ -49,6 +49,24 @@ const QUIZ = {
   ["Que número Eita Semi usa na Shiratorizawa?",["3","4","8"]],
   ["Em que ano nasceu Haruichi Furudate?",["1983","1979","1988"]],
   ["Em que província fica Karumai, cidade natal do autor?",["Iwate","Miyagi","Hyogo"]]
+ ],
+ // Conferido em 30/12/2026 nas fichas e partidas da Haikyu!! Wiki e na Wikipédia em inglês
+ "Extremo": [
+  ["Qual foi o placar da quinta parcial entre Karasuno e Shiratorizawa?",["21 a 19","15 a 13","19 a 17"]],
+  ["Como terminou a terceira parcial entre Karasuno e Inarizaki?",["32 a 30","29 a 27","27 a 25"]],
+  ["Por qual placar a Kamomedai fechou a parcial que eliminou a Karasuno?",["25 a 23","25 a 20","27 a 25"]],
+  ["Quem tem na ficha os mesmos 169,2 cm de Kenma?",["Korai Hoshiumi","Morisuke Yaku","Yu Nishinoya"]],
+  ["Que personagem faz aniversário no dia em que saiu o último capítulo do mangá, 20 de julho?",["Tooru Oikawa","Tobio Kageyama","Kotaro Bokuto"]],
+  ["Que profissão Satori Tendo segue depois da escola?",["Chocolatier","Fotógrafo","Técnico de vôlei"]],
+  ["Que número Korai Hoshiumi usa nos Schweiden Adlers?",["16","5","1"]],
+  ["Que número Kotaro Bokuto usava no primeiro ano da Fukurodani?",["12","4","10"]],
+  ["Em que escola Yu Nishinoya estudou antes da Karasuno?",["Chidoriyama","Kitagawa Daiichi","Yako"]],
+  ["Quem é o único aluno do segundo ano entre os três melhores atacantes do país?",["Kiyoomi Sakusa","Wakatoshi Ushijima","Kotaro Bokuto"]],
+  ["Em que revista saiu a primeira história curta de Haikyu!!, em janeiro de 2011?",["Jump Next!","Weekly Shōnen Jump","Jump Square"]],
+  ["Em que data o mangá começou a sair em série?",["20 de fevereiro de 2012","8 de janeiro de 2011","6 de abril de 2014"]],
+  ["Que prêmio o mangá venceu em 2016?",["Shogakukan","Kodansha","Tezuka"]],
+  ["Quem assumiu a direção do anime na 4ª temporada?",["Masako Sato","Susumu Mitsunaka","Taku Kishimoto"]],
+  ["Que banda canta a segunda abertura da 4ª temporada?",["Super Beaver","Burnout Syndromes","Spyair"]]
  ]
 };
 
