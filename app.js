@@ -35,24 +35,28 @@ function list() {
 ["#fTeam", "#fPos", "#fName"].forEach(s => $(s).addEventListener("input", list));
 
 const dedo = matchMedia("(hover:none),(max-width:760px)"); // celular: o cartão vira um painel no rodapé
-/* Cartão ao passar o mouse, focar ou tocar: ímã com o número e miniatura da posição */
-// Miniatura 3D original de cada função (as mesmas da seção Posições); não retrata o personagem
-const ORDEM = ["L", "P", "C", "O", "LB"], minis = {};
-function mini(pos) {
-  if (!minis[pos]) minis[pos] = foto({ ...JSON.parse(document.querySelectorAll("#posicoes img[data-foto]")[ORDEM.indexOf(pos)].dataset.foto), look: "figura", view: "corpo" }, 320, 470);
-  return minis[pos];
-}
+/* Cartão ao passar o mouse, focar ou tocar: ímã com o número e silhueta genérica da posição */
+const FIG = { // cabeça, depois braços, tronco e pernas em traços
+  C: ["60 42", "M60 68L32 54L30 18M60 68L88 54L90 18M60 66V98M60 98L48 128L50 158M60 98L72 128L70 158"],
+  L: ["60 46", "M60 72L30 58L44 24M60 72L90 58L76 24M60 70V98M60 98L46 126L44 160M60 98L74 126L78 160"],
+  P: ["58 36", "M58 58L84 44L92 14M58 58L36 52L22 32M58 54L62 98M62 98L44 118L28 142M62 98L78 122L64 148"],
+  O: ["62 36", "M62 58L36 44L28 14M62 58L84 52L98 32M62 54L58 98M58 98L76 118L92 142M58 98L42 122L56 148"],
+  LB: ["48 62", "M50 82L72 100L98 96M50 82L68 106L98 98M50 80L38 118M38 118L64 130L56 160M38 118L22 134L26 160"]
+};
+const BALL = { C: "60 8", L: "60 10", P: "98 2", O: "22 2", LB: "106 82" };
 function art(p) {
-  const t = TEAMS[p.e];
-  return `<figure class="arte" style="background:${t.b}"><span class="num" style="background:${t.a};color:${t.t};box-shadow:inset 0 0 0 5px ${t.a},inset 0 0 0 9px ${t.b}">${p.c}</span>${window.foto ? '<img alt="">' : ""}</figure>`;
+  const t = TEAMS[p.e], [hx, hy] = FIG[p.p][0].split(" "), [bx, by] = BALL[p.p].split(" ");
+  return `<svg viewBox="0 0 270 180" aria-hidden="true"><rect width="270" height="180" fill="${t.b}"/><path d="M150 0h120v180H110z" fill="#fffaf0"/>
+  <circle cx="74" cy="97" r="54" fill="#0004"/><circle cx="70" cy="90" r="52" fill="${t.a}" stroke="#111" stroke-width="6"/><circle cx="70" cy="90" r="42" fill="none" stroke="${t.b}" stroke-width="5"/>
+  <text x="70" y="111" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="56" fill="${t.t}">${p.c}</text>
+  <g transform="translate(150 14)"><path d="${FIG[p.p][1]}" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="12" fill="#111"/><circle cx="${bx}" cy="${by}" r="9" fill="#fff" stroke="#111" stroke-width="4"/></g></svg>`;
 }
 const card = el("div", { id: "card", className: "card", hidden: true }); card.setAttribute("role", "tooltip"); document.body.append(card);
 let shown = null;
 function showCard(li) {
   if (!li) { card.hidden = true; shown = null; return; } if (li === shown) return; shown = li;
   const p = PLAYERS.find(x => x.n === li.dataset.n), t = TEAMS[p.e];
-  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p><em>Miniatura ilustrativa da posição.</em><small>Toque para fechar</small></div>`; card.hidden = false;
-  const im = card.querySelector(".arte img"); if (im) { if (minis[p.p]) im.src = minis[p.p]; else setTimeout(() => { if (shown === li) im.src = mini(p.p); }, 30); }
+  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p><small>Toque para fechar</small></div>`; card.hidden = false;
   const q = li.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
   card.style.left = Math.max(8, Math.min(innerWidth - w - 8, q.left + 40)) + "px"; card.style.top = (q.top - h - 6 > 70 ? q.top - h - 6 : Math.min(innerHeight - h - 8, q.bottom + 6)) + "px";
 }
