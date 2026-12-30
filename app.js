@@ -139,14 +139,19 @@ $("#clear").onclick = () => { strokes = []; drawInk(); tm.forEach(f => f()); };
 const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 let qs = [], qi = 0, hits = 0, lvl = "";
 const qb = (textContent, onclick) => el("button", { type: "button", textContent, onclick });
+let best = {}; try { best = JSON.parse(localStorage.getItem("quiz-recordes")) || {}; } catch {}
+const pts = (n, w) => `${n * w} ${n * w === 1 ? "ponto" : "pontos"}`;
 function quiz() {
   const box = $("#quiz"); box.innerHTML = "";
-  if (!lvl) { const d = el("div", { className: "levels" }); Object.keys(QUIZ).forEach(n => d.append(qb(n, () => { lvl = n; qs = mix(QUIZ[n]); qi = hits = 0; quiz(); }))); box.append(d); return; }
+  if (!lvl) { const d = el("div", { className: "levels" }); Object.keys(QUIZ).forEach(n => d.append(qb(best[n] ? `${n} (recorde: ${best[n]})` : n, () => { lvl = n; qs = mix(QUIZ[n]); qi = hits = 0; quiz(); }))); box.append(d); return; }
   const w = Object.keys(QUIZ).indexOf(lvl) + 1;
-  if (qi === qs.length) { box.append(el("p", { className: "note", textContent: `Nível ${lvl.toLowerCase()}: ${hits} de ${qs.length} acertos, ${hits * w} pontos.` }), qb("Escolher outro nível", () => { lvl = ""; quiz(); })); return; }
-  const [q, opts] = qs[qi]; box.append(el("p", { textContent: `${lvl}, ${qi + 1} de ${qs.length}: ${q}` }));
+  if (qi === qs.length) {
+    const rec = hits * w > (best[lvl] || 0); if (rec) { best[lvl] = hits * w; try { localStorage.setItem("quiz-recordes", JSON.stringify(best)); } catch {} }
+    box.append(el("p", { className: "note", textContent: `Nível ${lvl.toLowerCase()}: ${hits} de ${qs.length} acertos, ${pts(hits, w)} de ${qs.length * w}.${rec ? " Novo recorde!" : ` Recorde: ${best[lvl] || 0}.`}` }), qb("Escolher outro nível", () => { lvl = ""; quiz(); })); return; }
+  const [q, opts] = qs[qi], sb = el("p", { className: "quiz-score" }), sc = () => sb.textContent = `Placar: ${pts(hits, w)}   Acertos: ${hits}   Recorde: ${best[lvl] || 0}`;
+  sb.setAttribute("aria-live", "polite"); sc(); box.append(sb, el("p", { textContent: `${lvl}, ${qi + 1} de ${qs.length}: ${q}` }));
   const bs = mix(opts).map(o => qb(o, e => {
-    const ok = o === opts[0]; if (ok) hits++; bs.forEach(b => { b.disabled = true; if (b.textContent === opts[0]) b.className = "ok"; }); if (!ok) e.target.className = "no";
+    const ok = o === opts[0]; if (ok) { hits++; sc(); } bs.forEach(b => { b.disabled = true; if (b.textContent === opts[0]) b.className = "ok"; }); if (!ok) e.target.className = "no";
     const n = qb(qi + 1 < qs.length ? "Próxima pergunta" : "Ver resultado", () => { qi++; quiz(); }); box.append(n); n.focus();
   }));
   box.append(...bs);
