@@ -35,21 +35,13 @@ function list() {
 ["#fTeam", "#fPos", "#fName"].forEach(s => $(s).addEventListener("input", list));
 
 const dedo = matchMedia("(hover:none),(max-width:760px)"); // celular: o cartão vira um painel no rodapé
-/* Cartão ao passar o mouse, focar ou tocar: ímã com o número e silhueta genérica da posição */
-const FIG = { // cabeça, depois braços, tronco e pernas em traços
-  C: ["60 42", "M60 68L32 54L30 18M60 68L88 54L90 18M60 66V98M60 98L48 128L50 158M60 98L72 128L70 158"],
-  L: ["60 46", "M60 72L30 58L44 24M60 72L90 58L76 24M60 70V98M60 98L46 126L44 160M60 98L74 126L78 160"],
-  P: ["58 36", "M58 58L84 44L92 14M58 58L36 52L22 32M58 54L62 98M62 98L44 118L28 142M62 98L78 122L64 148"],
-  O: ["62 36", "M62 58L36 44L28 14M62 58L84 52L98 32M62 54L58 98M58 98L76 118L92 142M58 98L42 122L56 148"],
-  LB: ["48 62", "M50 82L72 100L98 96M50 82L68 106L98 98M50 80L38 118M38 118L64 130L56 160M38 118L22 134L26 160"]
-};
-const BALL = { C: "60 8", L: "60 10", P: "98 2", O: "22 2", LB: "106 82" };
+/* Cartão ao passar o mouse, focar ou tocar: ímã com o número e o mascote original do time */
 function art(p) {
-  const t = TEAMS[p.e], [hx, hy] = FIG[p.p][0].split(" "), [bx, by] = BALL[p.p].split(" ");
+  const t = TEAMS[p.e];
   return `<svg viewBox="0 0 270 180" aria-hidden="true"><rect width="270" height="180" fill="${t.b}"/><path d="M150 0h120v180H110z" fill="#fffaf0"/>
   <circle cx="74" cy="97" r="54" fill="#0004"/><circle cx="70" cy="90" r="52" fill="${t.a}" stroke="#111" stroke-width="6"/><circle cx="70" cy="90" r="42" fill="none" stroke="${t.b}" stroke-width="5"/>
   <text x="70" y="111" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="56" fill="${t.t}">${p.c}</text>
-  <g transform="translate(150 14)"><path d="${FIG[p.p][1]}" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="12" fill="#111"/><circle cx="${bx}" cy="${by}" r="9" fill="#fff" stroke="#111" stroke-width="4"/></g></svg>`;
+  <image href="${retrato(p.e, p.p === "C" || p.p === "P" || p.p === "O")}" x="134" y="8" width="140" height="165"/></svg>`;
 }
 const card = el("div", { id: "card", className: "card", hidden: true }); card.setAttribute("role", "tooltip"); document.body.append(card);
 let shown = null;
@@ -162,7 +154,7 @@ function quiz() {
 }
 
 /* Abertura: jogada original vista de cima, com mascotes originais das equipes e traços de caneta */
-const cv = $("#rally"), c = cv.getContext("2d");
+const cv = $("#rally"); let c = cv.getContext("2d");
 // Jogadas genéricas de vôlei. Cada toque: x, y, balão, lado (1 casa, -1 rival, 0 chão), mascote que toca, salto
 const PLAYS = [
   ["Ataque pela ponta", [.93,.74,"Saque",-1,0], [.24,.48,"Recepção",1,1], [.45,.18,"Levantamento",1,3], [.44,.60,"Ataque!",1,5,1], [.72,.62,"Ponto!",0]],
@@ -201,6 +193,14 @@ function chibi(px, py, C, id, name, arms, hop, side) {
   else { shape("#4a2a22", oval(ex, C * .24, C * .08, C * .055), 0); c.strokeStyle = "#4a2a22"; c.lineWidth = C * .06; c.beginPath(); c.arc(ex - C * .1, C * .32, C * .1, 0, 3.1); c.moveTo(ex + C * .2, C * .32); c.arc(ex + C * .1, C * .32, C * .1, 0, 3.1); c.stroke(); }
   c.restore(); c.font = `700 ${C * (C < 40 ? .76 : .62)}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
   c.lineWidth = C * .2; c.strokeStyle = "#fffaf0"; c.strokeText(name, px, py + C * 1.78); c.fillStyle = "#111"; c.fillText(name, px, py + C * 1.78);
+}
+// Mascote grande para o cartão: o mesmo desenho da animação, em imagem própria (braços para cima em quem ataca ou bloqueia)
+const retratos = {};
+function retrato(id, arms) {
+  const k = id + arms; if (retratos[k]) return retratos[k];
+  const tela = Object.assign(document.createElement("canvas"), { width: 560, height: 660 }), antes = c;
+  c = tela.getContext("2d"); chibi(280, 295, 215, id, "", arms, 0, -1); c = antes;
+  return retratos[k] = tela.toDataURL("image/png");
 }
 let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = 0, last = 0;
 const ease = x => x * x * (3 - 2 * x);
