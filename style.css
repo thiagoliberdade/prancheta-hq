@@ -245,3 +245,23 @@ nav details{padding:0;border:0}
 .card div{background:color-mix(in srgb,var(--fundo) 80%,transparent)}
 .card svg>rect,.card svg>path{fill-opacity:.8}
 }
+
+/* Infográficos novos */
+#numeros h3{margin-top:34px}#numeros .two h3{margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.chips button{font:400 18px Anton,sans-serif;padding:9px 15px;border:3px solid #111;background:#fff;color:#111;cursor:pointer}
+.chips button[aria-pressed=true]{background:#111;color:#fff}
+#rank{max-width:820px}#rank .bar{grid-template-columns:190px 1fr 84px}#rank small{display:block;font-size:15px;line-height:1.2;opacity:.75}
+#dots svg{display:block;width:100%;max-width:820px;touch-action:pan-y;cursor:pointer}
+#dots text{font:600 17px "Barlow Condensed",sans-serif;fill:#333}.grade path{stroke:#ddd6c6;stroke-width:1}
+#dots .pt{stroke:#fffaf0;stroke-width:2}#dots .on .pt{stroke:#111;stroke-width:4}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 26px}
+.cal div{border:3px solid #111;padding:10px 12px;background:#fff}.cal b{display:block;font:400 20px Anton,sans-serif;margin-bottom:4px}
+.cal span{display:block;font-size:16px;line-height:1.5}.cal i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
+.jogo{margin:18px 0 26px;max-width:820px}.jogo h4{font:400 22px Anton,sans-serif;margin:0}.jogo p{margin:4px 0 8px}
+.ficha{border-collapse:collapse;width:100%;min-width:720px;text-align:left}.ficha th,.ficha td{padding:9px 10px;border-bottom:1px solid #bbb5a6}
+@media(max-width:760px){
+.chips{display:grid;grid-template-columns:1fr 1fr}#rankTabs button:last-child{grid-column:1/-1}.chips button{min-height:54px;font-size:19px;padding:8px}
+#rank .bar{grid-template-columns:138px 1fr 82px;line-height:1.2}#rank small{font-size:16px}
+#dots text{font-size:25px}.cal{grid-template-columns:1fr}.cal span{font-size:19px}.cal b{font-size:23px}.jogo h4{font-size:25px}
+}

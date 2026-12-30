@@ -86,6 +86,46 @@ $("#avg").innerHTML = Object.entries(TEAMS).map(([id, t]) => { const h = PLAYERS
   .sort((a, b) => b[0] - a[0]).map(([m, t]) => bar(t.n, m / 2, t.a, cm(m) + " cm")).join("");
 $("#posChart").innerHTML = Object.entries(POS).map(([k, v]) => { const n = PLAYERS.filter(p => p.p === k).length; return bar(v, n * 10, "var(--a)", n); }).join("");
 
+// Ranking, altura x peso, aniversários, pontos por jogo e tabela
+const FP = PLAYERS.map(p => { const [kg, nasc, ad] = FICHA[p.n]; return { ...p, kg, nasc, ad, t: TEAMS[p.e] }; });
+function chips(box, names, pick) {
+  names.forEach((n, i) => $(box).append(el("button", { type: "button", textContent: n, onclick: () => go(i) })));
+  const go = i => { [...$(box).children].forEach((b, k) => b.setAttribute("aria-pressed", k === i)); pick(i); }; go(0);
+}
+const linha = (p, pct, val) => bar(`${p.n}<small>${p.t.n}</small>`, pct, p.t.a, val);
+const RANK = [
+  ["Mais pesados", () => [...FP].sort((a, b) => b.kg - a.kg).slice(0, 10).map(p => linha(p, p.kg, cm(p.kg) + " kg"))],
+  ["Mais leves", () => [...FP].sort((a, b) => a.kg - b.kg).slice(0, 10).map(p => linha(p, p.kg, cm(p.kg) + " kg"))],
+  ["Quem mais cresceu", () => FP.filter(p => p.ad).sort((a, b) => (b.ad - b.h) - (a.ad - a.h)).slice(0, 10).map(p => linha(p, (p.ad - p.h) * 10, "+" + cm(p.ad - p.h) + " cm"))]
+];
+chips("#rankTabs", RANK.map(r => r[0]), i => $("#rank").innerHTML = RANK[i][1]().join(""));
+
+const DX = h => 48 + (h - 155) / 45 * 540, DY = k => 330 - (k - 45) / 45 * 310;
+const grade = [160, 170, 180, 190, 200].map(v => `<path d="M${DX(v)} 20V330"/><text x="${DX(v)}" y="354" text-anchor="middle">${v}</text>`).join("") + [50, 60, 70, 80, 90].map(v => `<path d="M48 ${DY(v)}H588"/><text x="40" y="${DY(v) + 6}" text-anchor="end">${v}</text>`).join("");
+function ponto(p) {
+  document.querySelectorAll("#dots .on").forEach(g => g.classList.remove("on"));
+  $(`#dots [data-i="${FP.indexOf(p)}"]`).classList.add("on");
+  $("#dotInfo").textContent = `${p.n} (${p.t.n}): ${cm(p.h)} cm e ${cm(p.kg)} kg.`;
+}
+chips("#dotTabs", Object.values(TEAMS).map(t => t.n), i => {
+  const id = Object.keys(TEAMS)[i], ord = FP.map((p, k) => [p, k]).sort((a, b) => (a[0].e === id) - (b[0].e === id));
+  $("#dots").innerHTML = `<svg viewBox="0 -24 620 420" role="img" aria-label="Altura e peso dos 28 jogadores, com a equipe ${TEAMS[id].n} em destaque"><g class="grade">${grade}</g><text x="318" y="384" text-anchor="middle">Altura (cm)</text><text x="48" y="2">Peso (kg)</text>${ord.map(([p, k]) => `<g data-i="${k}" class="${p.e === id ? "sel" : ""}"><circle cx="${DX(p.h)}" cy="${DY(p.kg)}" r="22" fill="#0000"/><circle class="pt" cx="${DX(p.h)}" cy="${DY(p.kg)}" r="${p.e === id ? 11 : 7}" fill="${p.e === id ? p.t.a : "#aaa69c"}"/></g>`).join("")}</svg>`;
+  ponto(FP.filter(p => p.e === id).sort((a, b) => b.kg - a.kg)[0]);
+});
+// o ponto mais perto do toque responde, mesmo quando há outros por perto
+const perto = e => { const s = $("#dots svg"); if (!s) return; const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 620, y = (e.clientY - r.top) / r.height * 420 - 24; const d = p => Math.hypot(DX(p.h) - x, DY(p.kg) - y), p = FP.reduce((a, b) => d(b) < d(a) ? b : a); if (d(p) < 34) ponto(p); };
+$("#dots").addEventListener("click", perto); $("#dots").addEventListener("pointermove", e => { if (e.pointerType === "mouse") perto(e); });
+
+$("#cal").innerHTML = "Janeiro Fevereiro Março Abril Maio Junho Julho Agosto Setembro Outubro Novembro Dezembro".split(" ").map((m, i) => {
+  const ps = FP.filter(p => +p.nasc.split("/")[1] === i + 1).sort((a, b) => parseInt(a.nasc) - parseInt(b.nasc));
+  return `<div><b>${m}</b>${ps.map(p => `<span><i style="background:${p.t.a}"></i>${parseInt(p.nasc)}, ${p.n}</span>`).join("") || "<span>Ninguém da lista</span>"}</div>`; }).join("");
+
+$("#games").innerHTML = JOGOS.map(([n, id, fase, ps]) => {
+  const [k, r] = [0, 1].map(i => ps.reduce((s, x) => s + x[i], 0)), w = ps.filter(x => x[0] > x[1]).length;
+  return `<div class="jogo"><h4>Karasuno ${w} x ${ps.length - w} ${n}</h4><p>${fase}. Parciais: ${ps.map(x => x.join(" a ")).join(", ")}.${(w > ps.length - w) !== (k > r) ? " Quem venceu fez menos pontos no total." : ""}</p>${bar("Karasuno", k / 1.3, TEAMS.karasuno.a, k)}${bar(n, r / 1.3, id ? TEAMS[id].a : "#777", r)}</div>`; }).join("");
+
+$("#ficha").innerHTML = "<thead><tr><th>Jogador</th><th>Equipe</th><th>Altura</th><th>Peso</th><th>Altura adulta</th><th>Aniversário</th></tr></thead><tbody>" + FP.map(p => `<tr><th>${p.n}</th><td>${p.t.n}</td><td>${cm(p.h)}</td><td>${cm(p.kg)}</td><td>${p.ad ? cm(p.ad) : "sem registro"}</td><td>${p.nasc}</td></tr>`).join("") + "</tbody>";
+
 /* Dicas e curiosidades */
 const acc = ([t, d], i) => `<details${i ? "" : " open"}><summary>${t}</summary><p>${d}</p></details>`;
 $("#tips").innerHTML = TIPS.map(acc).join("");

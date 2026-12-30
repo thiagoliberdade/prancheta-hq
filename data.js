@@ -99,3 +99,44 @@ const LINEUP = {
   fukurodani: ["Konoha", "Komi", "Sarukui", "Akaashi", "Washio", "Bokuto"], inarizaki: ["Kita", "Akagi", "Ojiro", "Atsumu", "Suna", "Osamu"]
 };
 const RIVAL = { karasuno: "nekoma", nekoma: "karasuno", seijoh: "karasuno", shiratorizawa: "karasuno", fukurodani: "nekoma", inarizaki: "karasuno" };
+
+// Fichas conferidas na Haikyu!! Wiki em 30/12/2026: peso em kg, aniversário (dia/mês) e altura adulta em cm (0 = sem registro)
+const FICHA = {
+  "Shoyo Hinata": [51.9, "21/6", 172.2],
+  "Tobio Kageyama": [66.3, "22/12", 188.4],
+  "Kei Tsukishima": [68.4, "27/9", 195.3],
+  "Tadashi Yamaguchi": [63.0, "10/11", 0],
+  "Yu Nishinoya": [51.1, "10/10", 0],
+  "Ryunosuke Tanaka": [68.8, "3/3", 0],
+  "Daichi Sawamura": [70.1, "31/12", 0],
+  "Koshi Sugawara": [63.5, "13/6", 0],
+  "Asahi Azumane": [75.2, "1/1", 0],
+  "Chikara Ennoshita": [66.4, "26/12", 0],
+  "Tetsuro Kuroo": [75.3, "17/11", 0],
+  "Kenma Kozume": [58.3, "16/10", 0],
+  "Morisuke Yaku": [60.2, "8/8", 167.3],
+  "Lev Haiba": [79.7, "30/10", 0],
+  "Tooru Oikawa": [72.2, "20/7", 185.5],
+  "Hajime Iwaizumi": [70.2, "10/6", 0],
+  "Yutaro Kindaichi": [74.3, "6/6", 192.7],
+  "Kentaro Kyotani": [70.8, "7/12", 180.5],
+  "Wakatoshi Ushijima": [84.8, "13/8", 192.7],
+  "Eita Semi": [70.5, "11/11", 0],
+  "Reon Ohira": [82.4, "30/10", 183.2],
+  "Satori Tendo": [71.1, "20/5", 0],
+  "Tsutomu Goshiki": [69.5, "22/8", 186.7],
+  "Kotaro Bokuto": [78.3, "20/9", 190.3],
+  "Keiji Akaashi": [70.7, "5/12", 0],
+  "Atsumu Miya": [73.3, "5/10", 187.7],
+  "Osamu Miya": [74.5, "5/10", 0],
+  "Rintaro Suna": [73.2, "25/1", 189.5]
+};
+// Placares da Karasuno, parcial a parcial: adversário, fase, parciais [Karasuno, adversário]
+const JOGOS = [
+  ["Aoba Johsai", "seijoh", "Inter-High", [[15,25],[25,23],[31,33]]],
+  ["Aoba Johsai", "seijoh", "Eliminatória da primavera", [[25,23],[26,28],[26,24]]],
+  ["Shiratorizawa", "shiratorizawa", "Final de Miyagi", [[16,25],[31,29],[20,25],[29,27],[21,19]]],
+  ["Inarizaki", "inarizaki", "Nacional, 2ª rodada", [[27,25],[16,25],[32,30]]],
+  ["Nekoma", "nekoma", "Nacional, 3ª rodada", [[25,27],[26,24],[25,21]]],
+  ["Kamomedai", "", "Nacional, quartas de final", [[20,25],[25,22],[23,25]]]
+];
