@@ -238,3 +238,10 @@ nav details>div a{font-size:23px;padding:17px 20px}
 }
 nav details{padding:0;border:0}
 @media(max-width:760px){.maker>div{top:68px}#teste{scroll-margin-top:84px}section{scroll-margin-top:68px}}
+/* Cartão do jogador no mouseover: deixa a lista aparecer por trás */
+.card div{background:var(--fundo)}
+@media(hover:hover) and (min-width:761px){
+.card{background:none;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);box-shadow:none}
+.card div{background:color-mix(in srgb,var(--fundo) 80%,transparent)}
+.card svg>rect,.card svg>path{fill-opacity:.8}
+}

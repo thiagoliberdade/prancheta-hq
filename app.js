@@ -48,7 +48,7 @@ let shown = null;
 function showCard(li) {
   if (!li) { card.hidden = true; shown = null; return; } if (li === shown) return; shown = li;
   const p = PLAYERS.find(x => x.n === li.dataset.n), t = TEAMS[p.e];
-  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p><small>Toque para fechar</small></div>`; card.hidden = false;
+  card.innerHTML = `${art(p)}<div style="--fundo:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p><small>Toque para fechar</small></div>`; card.hidden = false;
   const q = li.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
   card.style.left = Math.max(8, Math.min(innerWidth - w - 8, q.left + 40)) + "px"; card.style.top = (q.top - h - 6 > 70 ? q.top - h - 6 : Math.min(innerHeight - h - 8, q.bottom + 6)) + "px";
 }
