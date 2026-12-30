@@ -243,3 +243,10 @@ $("#next").onclick = () => { scene++; time = playing ? 0 : 1.5; };
 $("#pause").onclick = () => { playing = !playing; pl(); };
 
 setTeam(team); list(); rotate(); quiz(); drawInk(); pl(); addEventListener("resize", drawInk); requestAnimationFrame(frame);
+
+// Ilustrações 3D: cada uma é gerada quando chega perto da tela, uma por vez
+const fila = []; let gerando = false;
+const gerar = () => { const im = fila.shift(); if (!im) { gerando = false; return; } gerando = true;
+  im.src = foto(JSON.parse(im.dataset.foto), +im.getAttribute("width"), +im.getAttribute("height")); im.classList.add("pronta"); setTimeout(gerar, 60); };
+const olho = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { olho.unobserve(e.target); fila.push(e.target); if (!gerando) { gerando = true; setTimeout(gerar, 60); } } }), { rootMargin: "300px" });
+document.querySelectorAll("img[data-foto]").forEach(im => window.foto ? olho.observe(im) : im.remove());

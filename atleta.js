@@ -1,13 +1,14 @@
-const $ = s => document.querySelector(s), cv = $("#view"), form = $("#kit");
+(() => { // na página do atleta monta o editor; nas outras só oferece window.foto()
+const $ = s => document.querySelector(s), form = $("#kit"), cv = $("#view") || document.createElement("canvas");
 let k = { name: "SEU NOME", num: "7", shirt: "#1f6f5c", trim: "#ffd35c", shorts: "#1b2b34", shoes: "#f4f1e8", pat: "faixa", pose: "recepcao", hair: "mechas", hairc: "#24212b", skin: "#eebd9c", tall: "1", build: "1", look: "figura", view: "corpo" };
-try { Object.assign(k, JSON.parse(localStorage.getItem("atleta-v3")) || {}); } catch {}
+if (form) try { Object.assign(k, JSON.parse(localStorage.getItem("atleta-v3")) || {}); } catch {}
 // Perfis originais, definidos pela função em quadra
 const PROFILES = {
   defesa: { tall: "0.93", build: "0.94", pose: "recepcao", hair: "curto" }, armacao: { tall: "1", build: "0.95", pose: "base", hair: "ondulado" },
   ataque: { tall: "1.03", build: "1.14", pose: "saque", hair: "raspado" }, bloqueio: { tall: "1.09", build: "1.04", pose: "bloqueio", hair: "black" }
 };
 const fill = () => { for (const n in k) if (form.elements[n]) form.elements[n].value = k[n]; };
-fill();
+if (form) fill();
 const FS = `precision highp float;
 uniform vec2 R;uniform float fig,studio,yaw,T,B,drop,jump,manga,cy,zoom,hair,hasBall;uniform vec3 E1,W1,E2,W2,K,A,PN,BP,cS,cT,cP,cO,cH,cK;uniform sampler2D tx;
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
@@ -159,7 +160,7 @@ function init() {
   }, HAIR = { raspado: 0, curto: 1, ondulado: 2, black: 3, coque: 4, rabo: 5, mechas: 6 };
   let yaw = -.45, goal = null, drag = null, timer = 0, queued = false;
   function draw(fast) {
-    const q = fast ? .6 : Math.min(1.5, devicePixelRatio || 1), w = Math.round(cv.clientWidth * q), h = Math.round(cv.clientHeight * q);
+    const q = fast ? .6 : Math.min(1.5, devicePixelRatio || 1), w = form ? Math.round(cv.clientWidth * q) : cv.width, h = form ? Math.round(cv.clientHeight * q) : cv.height;
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h);
     const P = POSE[k.pose], bust = k.view === "busto", half = k.view === "meio", T = +k.tall, up = P.pose === "x" ? 0 : (P.jump || 0);
     gl.uniform2f(u.R ??= gl.getUniformLocation(pr, "R"), w, h);
@@ -169,6 +170,7 @@ function init() {
     f3("cS", lin(k.shirt)); f3("cT", lin(k.trim)); f3("cP", lin(k.shorts)); f3("cO", lin(k.shoes)); f3("cH", lin(k.hairc)); f3("cK", lin(k.skin));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
+  if (!form) { const base = k; window.foto = (o, w, h) => { k = { ...base, ...o }; cv.width = w; cv.height = h; yaw = o.yaw ?? -.45; paint(); draw(false); return cv.toDataURL("image/jpeg", .9); }; return; }
   // Rascunho rápido durante o movimento, imagem nítida ao parar
   const move = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(true); }); } clearTimeout(timer); timer = setTimeout(() => draw(false), 160); };
   const save = () => { paint(); move(); try { localStorage.setItem("atleta-v3", JSON.stringify(k)); $("#saved").textContent = "Atleta salvo neste navegador."; } catch {} };
@@ -179,3 +181,4 @@ function init() {
   $("#png").onclick = () => { draw(false); const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "meu-atleta.png"; a.click(); };
   addEventListener("resize", move); paint(); draw(false); document.fonts?.load('800 40px "Barlow Condensed"').then(() => { paint(); draw(false); });
 }
+})();
