@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s), cv = $("#view"), form = $("#kit");
-let k = { name: "SEU NOME", num: "7", shirt: "#1f6f5c", trim: "#ffd35c", shorts: "#1b2b34", shoes: "#f4f1e8", pat: "faixa", pose: "bola", hair: "mechas", hairc: "#24212b", skin: "#eebd9c", tall: "1", build: "1", look: "estudio", view: "meio" };
-try { Object.assign(k, JSON.parse(localStorage.getItem("atleta-v2")) || {}); } catch {}
+let k = { name: "SEU NOME", num: "7", shirt: "#1f6f5c", trim: "#ffd35c", shorts: "#1b2b34", shoes: "#f4f1e8", pat: "faixa", pose: "recepcao", hair: "mechas", hairc: "#24212b", skin: "#eebd9c", tall: "1", build: "1", look: "figura", view: "corpo" };
+try { Object.assign(k, JSON.parse(localStorage.getItem("atleta-v3")) || {}); } catch {}
 // Perfis originais, definidos pela função em quadra
 const PROFILES = {
   defesa: { tall: "0.93", build: "0.94", pose: "recepcao", hair: "curto" }, armacao: { tall: "1", build: "0.95", pose: "base", hair: "ondulado" },
@@ -9,7 +9,7 @@ const PROFILES = {
 const fill = () => { for (const n in k) if (form.elements[n]) form.elements[n].value = k[n]; };
 fill();
 const FS = `precision highp float;
-uniform vec2 R;uniform float studio,yaw,T,B,drop,jump,manga,cy,zoom,hair,hasBall;uniform vec3 E1,W1,E2,W2,K,A,PN,BP,cS,cT,cP,cO,cH,cK;uniform sampler2D tx;
+uniform vec2 R;uniform float fig,studio,yaw,T,B,drop,jump,manga,cy,zoom,hair,hasBall;uniform vec3 E1,W1,E2,W2,K,A,PN,BP,cS,cT,cP,cO,cH,cK;uniform sampler2D tx;
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float cap(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
 float ell(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/max(b,.001);}
@@ -75,22 +75,23 @@ vec2 body(vec3 p){vec3 l=vec3(abs(p.x),p.yz),u=p+vec3(0,drop,0),H=vec3(.09,.92-d
  vec3 f=l-vec3(A.x,0,A.z);float sh=sm(cap(f,vec3(0,.05,-.035),vec3(.012,.036,.135),.043,.035),cap(f,vec3(0,.05,-.015),vec3(0,.1,-.008),.042,.044),.04);
  r=mn(r,max(sh,-f.y+.004),7.);r=mn(r,hr(hp(u))*1.22,8.);
  if(hasBall>.5)r=mn(r,length(u-BP)-.108,10.);return r;}
-vec2 map(vec3 p){vec2 r=body((p-vec3(0,jump,0))/T);return vec2(r.x*T,r.y);}
+vec2 map(vec3 p){vec2 r=body((p-vec3(0,jump,0))/T);r.x*=T;if(fig>.5){vec2 q=vec2(length(p.xz)-.6,abs(p.y+.055)-.043);r=mn(r,length(max(q,0.))+min(max(q.x,q.y),0.)-.012,11.);}return r;}
 vec3 nrm(vec3 p,float h){vec2 e=vec2(1,-1)*h;return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
 float shade(vec3 o,vec3 d){float r=1.,t=.03;for(int i=0;i<26;i++){float h=map(o+d*t).x;r=min(r,9.*h/t);t+=clamp(h,.018,.12);if(r<.01||t>1.8)break;}return clamp(r,0.,1.);}
 void main(){
  vec2 s=(gl_FragCoord.xy*2.-R)/min(R.y,R.x*1.35);float c=cos(yaw),n=sin(yaw);
- vec3 o=vec3(0,cy,6.),d=normalize(vec3(s*zoom,-6.)),L=normalize(vec3(.55,.75,.62)),F=normalize(vec3(-.8,.35,-.5));
+ float ti=fig*.17,ct=cos(ti),st=sin(ti);vec3 o=vec3(0,cy+6.*st,6.*ct),d=vec3(s*zoom,-6.);d=normalize(vec3(d.x,d.y*ct+d.z*st,d.z*ct-d.y*st));vec3 L=normalize(vec3(.55,.75,.62)),F=normalize(vec3(-.8,.35,-.5));
  mat3 Y=mat3(c,0,n,0,1,0,-n,0,c);o=Y*o;d=Y*d;L=Y*L;F=Y*F;
  float t=4.7,near=9.;vec2 h=vec2(1,0);bool ok=false;
  for(int i=0;i<110;i++){h=map(o+d*t);near=min(near,h.x);if(h.x<.0007){ok=true;break;}t+=h.x*.85;if(t>7.4)break;}
  vec2 px=gl_FragCoord.xy*(700./R.y);float dots=length(fract(mat2(.707,-.707,.707,.707)*px/6.)-.5);
  float an=atan(s.y,s.x),ray=step(.6,noise(vec3(an*26.,7.,1.)))*smoothstep(.55,1.2,length(s)+noise(vec3(an*50.,2.,5.))*.3);
  vec3 col=mix(mix(vec3(1.,.97,.9),pow(cT,vec3(.4545)),.35+.3*length(s)),pow(cS,vec3(.4545)),ray);float ft=-o.y/d.y;
+ if(fig>.5)col=mix(vec3(.50,.63,.72),vec3(.84,.88,.93),smoothstep(-1.,1.,s.y))-.05*dot(s,s)*.5;
  if(studio>.5){float be=smoothstep(.75,.0,abs(s.x+.35-(1.-s.y)*.12))*smoothstep(-1.2,1.2,s.y);col=vec3(.045,.042,.047)+vec3(.17,.15,.14)*be*be;
   vec2 g=floor(s*26.),w=fract(s*26.)-.5;float z=hash(vec3(g,3.));col+=vec3(.5,.42,.35)*step(.93,z)*smoothstep(.09,.0,length(w-(vec2(hash(vec3(g,5.)),hash(vec3(g,8.)))-.5)*.7))*(.25+be);}
  if(manga>.5){float a=atan(s.y,s.x),ln=step(.62,noise(vec3(a*34.,3.,1.)))*smoothstep(.72,1.15,length(s)+noise(vec3(a*60.,1.,5.))*.3);col=vec3(1.-ln);}
- if(!ok&&d.y<0.&&ft>0.){vec3 g=o+d*ft;float w=length(g.xz);if(w<1.1){float a=shade(g+vec3(0,.01,0),L);float con=1.-.35*smoothstep(.45,.0,w);
+ if(!ok&&fig<.5&&d.y<0.&&ft>0.){vec3 g=o+d*ft;float w=length(g.xz);if(w<1.1){float a=shade(g+vec3(0,.01,0),L);float con=1.-.35*smoothstep(.45,.0,w);
   if(manga>.5){if(a<.45&&w<.9)col=vec3(step(.33,dots));}else col=mix(col,(studio>.5?vec3(.30,.21,.14):vec3(.93,.70,.42))*(.4+.6*a)*con,smoothstep(1.1,.75,w));}}
  if(ok){vec3 p=o+d*t,N=nrm(p,.0011),V=-d,u=(p-vec3(0,jump,0))/T+vec3(0,drop,0);float m=h.y,sp=.12,gl=18.;vec3 b=cK;vec3 l=vec3(abs(u.x),u.yz);
   if(m<1.5){sp=.22;gl=26.;b*=.98+.04*noise(p*18.);if(u.y>1.53&&u.z>.03){u=hp(u);l=vec3(abs(u.x),u.yz);
@@ -114,11 +115,13 @@ void main(){
   else if(m<5.5){b=vec3(.025);sp=.08;}else if(m<6.5){b=vec3(.8)*(.9+.1*sin(u.y*500.));sp=.02;}
   else if(m<7.5){b=u.y-drop<.026?vec3(.75):cO;if(abs(u.z-.03-(u.y-drop)*.35)<.009&&u.y-drop>.03)b=cT;sp=.25;gl=40.;}
   else if(m<8.5){u=hp(u);b=cH*(hair>5.5?.95+.25*smoothstep(1.72,1.86,u.y):.65+.6*noise(vec3(atan(u.x,u.z+.02)*26.,u.y*9.,2.)));sp=.35;gl=22.;if(hair<.5)b=mix(cK,cH,.72);}
+  else if(m>10.5){if(p.y>-.004){float row=floor(p.z/.1),x=p.x+row*.17,g=min(abs(fract(p.z/.1)-.5),9.);g=min(.5-g,(.5-abs(fract(x/.42)-.5))*4.2);
+    b=vec3(.50,.25,.10)*(.8+.35*hash(vec3(row,floor(x/.42),2.)))*(.88+.24*noise(vec3(p.x*9.,p.z*70.,row)))*mix(.4,1.,smoothstep(.0,.05,g));}else b=vec3(.085,.05,.035)*(.8+.4*noise(vec3(atan(p.x,p.z)*30.,p.y*4.,1.)));sp=.25;gl=30.;}
   else{vec3 q=normalize(u-BP);float f=fract(atan(q.y,q.x+.0001)/6.2832*3.+q.z*.55);b=f<.36?vec3(.88,.86,.82):f<.68?cT:cS;if(min(min(f,abs(f-.36)),abs(f-.68))<.012)b*=.45;sp=.2;gl=30.;}
   float sh=shade(p+N*.006,L),df=max(dot(N,L),0.),ao=1.;for(int i=1;i<5;i++){float a=float(i)*.022;ao-=(a-map(p+N*a).x)*(1.9-float(i)*.25);}ao=clamp(ao,m<1.5?.74:.25,1.);
   float fr=pow(1.-max(dot(N,V),0.),3.),sk=m<1.5?1.:0.;vec3 H=normalize(L+V);
   vec3 wrap=mix(vec3(df),smoothstep(vec3(-.32,-.12,-.06),vec3(1.),vec3(dot(N,L))),sk);
-  vec3 C=b*(wrap*mix(sh,1.,sk>.5&&u.y>1.55?.8:.1)*mix(vec3(2.35,2.2,2.),vec3(1.75,1.68,1.66),studio)+ao*mix(vec3(.3,.25,.25),vec3(.5,.55,.63),N.y*.5+.5)+max(dot(N,F),0.)*mix(vec3(.35,.42,.5),vec3(1.5,.62,.55),studio)*ao);
+  vec3 C=b*(wrap*mix(sh,1.,sk>.5&&u.y>1.55?.8:.1)*mix(vec3(2.35,2.2,2.),vec3(1.75,1.68,1.66),max(studio,fig))+ao*mix(vec3(.3,.25,.25),vec3(.5,.55,.63),N.y*.5+.5)+max(dot(N,F),0.)*mix(vec3(.35,.42,.5),vec3(1.5,.62,.55),studio)*ao);
   C+=sp*pow(max(dot(N,H),0.),gl)*sh*.7+fr*.12*ao*(sp+.3);C=C/(1.+C*.28);col=pow(C,vec3(.4545));
   if(manga>.5){float tn=dot(pow(b,vec3(.4545)),vec3(.3,.59,.11)),li=df*sh;float v=tn*(.52+.62*smoothstep(.12,.3,li));
    float ink=v<.27?0.:v<.62?step(.62-v+.06,dots):1.;
@@ -149,7 +152,7 @@ function init() {
   }
   const LEG = [[.105, .5, .02], [.115, .1, -.02]], POSE = {
     base: { a: [[.262, 1.165, -.035], [.29, .93, .055], [-.262, 1.165, -.035], [-.29, .93, .055]], n: [1, 0, .15], l: LEG },
-    recepcao: { a: [[.165, 1.21, .16], [.036, 1.04, .35], [-.165, 1.21, .16], [-.036, 1.04, .35]], n: [0, 1, .2], l: [[.17, .47, .2], [.19, .1, -.03]], drop: .12 },
+    recepcao: { a: [[.165, 1.21, .16], [.036, 1.04, .35], [-.165, 1.21, .16], [-.036, 1.04, .35]], n: [0, 1, .2], l: [[.225, .47, .19], [.3, .1, -.03]], drop: .15, ball: [0, 1.25, .37] },
     saque: { a: [[.36, 1.58, -.09], [.31, 1.83, -.03], [-.28, 1.3, .2], [-.2, 1.44, .4]], n: [0, 0, 1], l: [[.12, .5, .03], [.14, .1, -.02]], ball: [-.2, 1.665, .47] },
     bola: { a: [[.25, 1.15, .02], [.168, 1.15, .235], [-.25, 1.15, .02], [-.168, 1.15, .235]], n: [1, 0, 0], l: LEG, ball: [0, 1.165, .345] },
     bloqueio: { a: [[.225, 1.675, .03], [.165, 1.92, .075], [-.225, 1.675, .03], [-.165, 1.92, .075]], n: [0, 0, 1], l: [[.105, .52, .07], [.11, .12, -.08]], jump: .16 }
@@ -160,15 +163,15 @@ function init() {
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } gl.viewport(0, 0, w, h);
     const P = POSE[k.pose], bust = k.view === "busto", half = k.view === "meio", T = +k.tall, up = P.pose === "x" ? 0 : (P.jump || 0);
     gl.uniform2f(u.R ??= gl.getUniformLocation(pr, "R"), w, h);
-    f1("yaw", yaw); f1("T", T); f1("B", +k.build); f1("drop", P.drop || 0); f1("jump", up); f1("manga", k.look === "manga" ? 1 : 0); f1("hair", HAIR[k.hair] ?? 1); f1("hasBall", P.ball ? 1 : 0); f3("BP", P.ball || [0, 0, 0]); f1("studio", k.look === "estudio" ? 1 : 0);
-    f1("cy", half ? (1.4 - (P.drop || 0)) * T + up : bust ? (1.65 - (P.drop || 0)) * T + up : k.pose === "bloqueio" ? 1.17 * T : k.pose === "saque" ? 1.03 * T : .95 * T); f1("zoom", half ? .52 : bust ? .3 : k.pose === "bloqueio" ? 1.27 * T : 1.12 * T);
+    f1("yaw", yaw); f1("T", T); f1("B", +k.build); f1("drop", P.drop || 0); f1("jump", up); f1("manga", k.look === "manga" ? 1 : 0); f1("hair", HAIR[k.hair] ?? 1); f1("hasBall", P.ball ? 1 : 0); f3("BP", P.ball || [0, 0, 0]); f1("fig", k.look === "figura" ? 1 : 0); f1("studio", k.look === "estudio" ? 1 : 0);
+    f1("cy", half ? (1.4 - (P.drop || 0)) * T + up : bust ? (1.65 - (P.drop || 0)) * T + up : k.look === "figura" ? (k.pose === "recepcao" ? .74 : k.pose === "bloqueio" ? 1.06 : .9) * T : k.pose === "bloqueio" ? 1.17 * T : k.pose === "saque" ? 1.03 * T : .95 * T); f1("zoom", half ? .52 : bust ? .3 : k.look === "figura" ? (k.pose === "recepcao" ? .93 : k.pose === "bloqueio" ? 1.33 : 1.2) * T * (h / w < 1.45 ? 1.13 : 1) : k.pose === "bloqueio" ? 1.27 * T : 1.12 * T);
     ["E1", "W1", "E2", "W2"].forEach((n, i) => f3(n, P.a[i])); f3("K", P.l[0]); f3("A", P.l[1]); f3("PN", P.n);
     f3("cS", lin(k.shirt)); f3("cT", lin(k.trim)); f3("cP", lin(k.shorts)); f3("cO", lin(k.shoes)); f3("cH", lin(k.hairc)); f3("cK", lin(k.skin));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // Rascunho rápido durante o movimento, imagem nítida ao parar
   const move = () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; draw(true); }); } clearTimeout(timer); timer = setTimeout(() => draw(false), 160); };
-  const save = () => { paint(); move(); try { localStorage.setItem("atleta-v2", JSON.stringify(k)); $("#saved").textContent = "Atleta salvo neste navegador."; } catch {} };
+  const save = () => { paint(); move(); try { localStorage.setItem("atleta-v3", JSON.stringify(k)); $("#saved").textContent = "Atleta salvo neste navegador."; } catch {} };
   form.addEventListener("input", e => { const n = e.target.name; if (n === "profile") { Object.assign(k, PROFILES[e.target.value]); fill(); return save(); } if (n === "num") e.target.value = e.target.value.replace(/\D/g, ""); k[n] = e.target.value; save(); });
   cv.onpointerdown = e => { drag = e.clientX; goal = null; cv.setPointerCapture(e.pointerId); }; cv.onpointermove = e => { if (drag !== null) { yaw -= (e.clientX - drag) * .01; drag = e.clientX; move(); } }; cv.onpointerup = cv.onpointercancel = () => drag = null;
   let isBack = false; const spin = () => { if (goal === null) return; yaw += (goal - yaw) * .2; if (Math.abs(goal - yaw) < .01) { yaw = goal; goal = null; } move(); requestAnimationFrame(spin); };
