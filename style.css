@@ -238,3 +238,10 @@ nav details>div a{font-size:23px;padding:17px 20px}
 }
 nav details{padding:0;border:0}
 @media(max-width:760px){.maker>div{top:68px}#teste{scroll-margin-top:84px}section{scroll-margin-top:68px}}
+
+/* Arte do cartão: número da camisa e miniatura 3D da posição */
+.arte{margin:0;display:grid;grid-template-columns:1fr 1fr;height:216px;border-bottom:5px solid #111}
+.arte .num{place-self:center;width:104px;height:104px;border-radius:50%;border:5px solid #111;display:grid;place-items:center;font:400 46px/1 Anton,sans-serif}
+.arte img{width:100%;height:100%;min-height:0;object-fit:cover;border-left:5px solid #111;background:#a9bccb}
+.card em{display:block;margin-top:8px;font-style:normal;font-size:14px;opacity:.8}
+@media(max-width:760px){.arte{height:min(34vh,260px)}.arte .num{width:124px;height:124px;font-size:56px}.card em{font-size:16px}}
