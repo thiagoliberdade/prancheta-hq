@@ -7,7 +7,7 @@ let team = "karasuno";
 /* Equipes */
 const SPOTS = [[80,80],[50,83],[20,80],[20,20],[50,16],[80,20]]; // três no fundo, três na frente
 function setTeam(id) {
-  team = id; const t = TEAMS[id];
+  team = id; const t = TEAMS[id]; first = [id, RIVAL[id]]; scene = 0; time = playing ? 0 : 3.05;
   root.style.setProperty("--a", t.a); root.style.setProperty("--b", t.b); root.style.setProperty("--t", t.t);
   document.querySelectorAll("#teamTabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
   const ps = PLAYERS.filter(p => p.e === id).slice(0, 6);
@@ -159,7 +159,18 @@ function quiz() {
 
 /* Abertura: jogada original vista de cima, com mascotes originais das equipes e traços de caneta */
 const cv = $("#rally"), c = cv.getContext("2d");
-const PATH = [[.93,.36,"Saque"],[.24,.48,"Recepção"],[.45,.18,"Levantamento"],[.44,.52,"Ataque!"],[.72,.62,"Ponto!"]];
+// Jogadas genéricas de vôlei. Cada toque: x, y, balão, lado (1 casa, -1 rival, 0 chão), mascote que toca, salto
+const PLAYS = [
+  ["Ataque pela ponta", [.93,.74,"Saque",-1,0], [.24,.48,"Recepção",1,1], [.45,.18,"Levantamento",1,3], [.44,.60,"Ataque!",1,5,1], [.72,.62,"Ponto!",0]],
+  ["Bola rápida no meio", [.93,.74,"Saque",-1,0], [.20,.50,"Recepção",1,1], [.45,.17,"Levantamento",1,3], [.45,.45,"Rápida!",1,4,1], [.74,.32,"Ponto!",0]],
+  ["Ataque do fundo", [.93,.74,"Saque",-1,0], [.22,.40,"Recepção",1,1], [.45,.18,"Levantamento",1,3], [.25,.68,"Do fundo!",1,2,1], [.90,.56,"Ponto!",0]],
+  ["Largada", [.93,.74,"Saque",-1,0], [.24,.52,"Recepção",1,1], [.45,.20,"Levantamento",1,3], [.45,.66,"Largada!",1,5,1], [.69,.80,"Ponto!",0]],
+  ["Bloqueio", [.07,.24,"Saque",1,0], [.84,.44,"Recepção",-1,1], [.56,.20,"Levantamento",-1,3], [.55,.50,"Ataque rival",-1,4,1], [.475,.50,"Bloqueio!",1,4,1], [.70,.60,"Ponto!",0]],
+  ["Ponto de saque", [.07,.72,"Saque!",1,2,1], [.79,.55,"Ace!",0]]
+];
+const MATCHES = [["karasuno","nekoma"],["fukurodani","inarizaki"],["seijoh","shiratorizawa"],["nekoma","fukurodani"],["karasuno","seijoh"],["inarizaki","nekoma"],["shiratorizawa","karasuno"]];
+let scene = 0, first = null; // depois de escolher uma equipe, ela abre a sequência
+const sceneNow = () => ({ play: PLAYS[scene % PLAYS.length], pair: scene === 0 && first ? first : MATCHES[scene % MATCHES.length] });
 const HOME = [[.11,.24],[.24,.66],[.11,.72],[.35,.20],[.33,.44],[.36,.76]], AWAY = [[.88,.70],[.87,.44],[.80,.20],[.59,.20],[.59,.47],[.59,.74]];
 // Mascotes: cor da cabeça, cor do rosto e desenho próprio de cada um
 const PET = { karasuno: ["#34343f", "#34343f"], nekoma: ["#f0d9b8", "#fff6e6"], seijoh: ["#d5efcf", "#f3fff0"], shiratorizawa: ["#fff", "#fff"], fukurodani: ["#a8825c", "#fbeed8"], inarizaki: ["#e8823a", "#fff6ea"] };
@@ -187,38 +198,47 @@ function chibi(px, py, C, id, name, arms, hop, side) {
   c.restore(); c.font = `700 ${C * .62}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
   c.lineWidth = C * .2; c.strokeStyle = "#fffaf0"; c.strokeText(name, px, py + C * 1.78); c.fillStyle = "#111"; c.fillText(name, px, py + C * 1.78);
 }
-let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = playing ? 0 : 3.6, last = 0;
+let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = 0, last = 0;
 const ease = x => x * x * (3 - 2 * x);
 function frame(now) {
-  if (playing) { time = (time + Math.min(.05, (now - last) / 1000) * .85) % 5; } last = now;
-  const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2, t = TEAMS[team], R = Math.max(26, w * .017), C = Math.max(30, Math.min(54, w * .027)), foe = RIVAL[team];
-  if (time > 3 && time < 4.35) { // linhas de velocidade no ataque
+  let { play, pair } = sceneNow(); let N = play.length - 2;
+  if (playing) { time += Math.min(.05, (now - last) / 1000) * .85; if (time >= N + 1.1) { time = 0; scene++; ({ play, pair } = sceneNow()); N = play.length - 2; } } last = now;
+  const PATH = play.slice(1), [us, foe] = pair, K = PATH.findIndex(p => p[5]), big = PATH.findLastIndex(p => p[5]);
+  const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2, t = TEAMS[us], R = Math.max(26, w * .017), C = Math.max(30, Math.min(54, w * .027));
+  if (time > big && time < big + 1.35) { // linhas de velocidade no ataque
     c.fillStyle = t.a; const ox = w * .62, oy = h * .56; for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283 + (i * 37 % 11) * .008, r0 = w * (.34 + (i * 53 % 17) / 90), e = .006 + (i * 29 % 7) * .002; c.beginPath(); c.moveTo(ox + Math.cos(a) * r0, oy + Math.sin(a) * r0); c.lineTo(ox + Math.cos(a - e) * w, oy + Math.sin(a - e) * w); c.lineTo(ox + Math.cos(a + e) * w, oy + Math.sin(a + e) * w); c.fill(); }
   }
   c.strokeStyle = "#fff"; c.lineWidth = 9; c.strokeRect(w * .04, h * .08, w * .92, h * .84);
   for (const x of [.347, .653]) { c.beginPath(); c.moveTo(w * x, h * .08); c.lineTo(w * x, h * .92); c.stroke(); }
   c.strokeStyle = "#22252b"; c.lineWidth = 12; c.beginPath(); c.moveTo(w / 2, h * .04); c.lineTo(w / 2, h * .96); c.stroke();
-  const seg = Math.min(3, Math.floor(time)), k = Math.min(1, time - seg), hold = time >= 4;
+  const seg = Math.min(N - 1, Math.floor(time)), k = Math.min(1, time - seg), hold = time >= N;
   const P = (i, f) => { const a = PATH[i], b = PATH[i + 1]; return [(a[0] + (b[0] - a[0]) * f) * w, (a[1] + (b[1] - a[1]) * f) * h]; };
   c.strokeStyle = "#111"; c.lineWidth = 7; c.setLineDash([22, 18]); c.beginPath(); c.moveTo(...P(0, 0));
   for (let i = 0; i < seg; i++) c.lineTo(...P(i, 1)); const ball = P(seg, hold ? 1 : k); c.lineTo(...ball); c.stroke(); c.setLineDash([]);
   const go = (from, to, s) => { const f = ease(Math.max(0, Math.min(1, time - s))); return [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f]; };
-  const idle = i => Math.abs(Math.sin(time * Math.PI * 2 / 5 * 4 + i)) * C * .1, near = (a, b) => time > a && time < b;
-  const all = AWAY.map((p, i) => [p, foe, LINEUP[foe][i], i > 2 && near(2.8, 3.4), i > 2 && near(2.8, 3.4) ? Math.sin((time - 2.8) / .6 * Math.PI) * C * .7 : idle(i + 3), -1]);
-  HOME.forEach((p, i) => { const q = i === 1 ? go(p, [.23, .55], 0) : i === 3 ? go(p, [.44, .25], 1) : i === 5 ? go(p, [.41, .60], 2) : p;
-    all.push([q, team, LINEUP[team][i], i === 1 && near(.7, 1.2) || i === 3 && near(1.6, 2.3) || i === 5 && near(2.6, 3.4), i === 5 && near(2.6, 3.4) ? Math.sin((time - 2.6) / .8 * Math.PI) * C * .9 : idle(i), 1]); });
+  const idle = i => Math.abs(Math.sin(time * Math.PI * 1.6 + i)) * C * .1, near = (a, b) => time > a && time < b, all = [];
+  for (const [side, id, base] of [[-1, foe, AWAY], [1, us, HOME]]) base.forEach((p, i) => {
+    let q = p, arms = false, hop = idle(i);
+    PATH.forEach((b, n) => { if (b[3] !== side || b[4] !== i) return;
+      q = go(p, [b[0] - side * .025, b[1] + .08], n - 1); if (near(n - .35, n + .35)) { arms = true; if (b[5]) hop = Math.sin((time - n + .35) / .7 * Math.PI) * C * .9; } });
+    const a = PATH[K]; // bloqueio de quem está na rede, perto do ataque
+    if (K > 0 && a[3] === -side && i > 2 && Math.abs(p[1] - a[1]) < .3 && near(K - .2, K + .45) && !arms) { arms = true; hop = Math.sin((time - K + .2) / .65 * Math.PI) * C * .7; }
+    all.push([q, id, LINEUP[id][i], arms, hop, side]);
+  });
   all.sort((a, b) => a[0][1] - b[0][1]).forEach(([p, id, n, arms, hop, side]) => chibi(p[0] * w, p[1] * h, C, id, n, arms, hop, side));
   c.font = `400 ${Math.min(h * .055, w * .05)}px Anton,Impact,sans-serif`; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = 10; c.strokeStyle = "#fffaf0"; // equipes nos cantos
-  for (const [id, x, al] of [[team, .04, "left"], [foe, .96, "right"]]) { c.textAlign = al; c.strokeText(TEAMS[id].n, w * x, h * .963); c.fillStyle = TEAMS[id].a; c.fillText(TEAMS[id].n, w * x, h * .963); }
-  const lift = hold ? 0 : Math.sin(k * Math.PI) * (seg === 3 ? .2 : 1), r = R * (.55 + lift * .5);
+  for (const [id, x, al] of [[us, .04, "left"], [foe, .96, "right"]]) { c.textAlign = al; c.strokeText(TEAMS[id].n, w * x, h * .963); c.fillStyle = TEAMS[id].a; c.fillText(TEAMS[id].n, w * x, h * .963); }
+  const lift = hold ? 0 : Math.sin(k * Math.PI) * (PATH[seg][5] && N > 1 ? .2 : 1), r = R * (.55 + lift * .5);
   c.beginPath(); c.arc(ball[0] + lift * 26, ball[1] + lift * 40, r * .9, 0, 7); c.fillStyle = "#0003"; c.fill();
   c.save(); c.translate(...ball); c.rotate(time * 3); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = "#fffdf4"; c.fill(); c.lineWidth = 4; c.strokeStyle = "#22252b"; c.stroke();
   for (let i = 0; i < 3; i++) { c.rotate(Math.PI * 2 / 3); c.beginPath(); c.arc(r, 0, r, Math.PI * .67, Math.PI); c.stroke(); } c.restore();
-  if (hold) { c.beginPath(); c.arc(...ball, R * (1 + (time - 4) * 2), 0, 7); c.strokeStyle = "#c51f1f"; c.lineWidth = 9; c.stroke(); }
-  $("#phase").textContent = PATH[hold ? 4 : seg][2];
+  if (hold) { c.beginPath(); c.arc(...ball, R * (1 + (time - N) * 2), 0, 7); c.strokeStyle = "#c51f1f"; c.lineWidth = 9; c.stroke(); }
+  $("#phase").textContent = PATH[hold ? N : seg][2];
+  const cap = `${play[0]}: ${TEAMS[us].n} x ${TEAMS[foe].n}`; if ($("#play").textContent !== cap) $("#play").textContent = cap;
   requestAnimationFrame(frame);
 }
 const pl = () => $("#pause").textContent = playing ? "Pausar jogada" : "Rodar jogada";
+$("#next").onclick = () => { scene++; time = playing ? 0 : 1.5; };
 $("#pause").onclick = () => { playing = !playing; pl(); };
 
 setTeam(team); list(); rotate(); quiz(); drawInk(); pl(); addEventListener("resize", drawInk); requestAnimationFrame(frame);
