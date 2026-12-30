@@ -144,7 +144,8 @@ const pts = (n, w) => `${n * w} ${n * w === 1 ? "ponto" : "pontos"}`;
 function quiz() {
   const box = $("#quiz"); box.innerHTML = "";
   if (!lvl) { const d = el("div", { className: "levels" }); Object.keys(QUIZ).forEach(n => d.append(qb(best[n] ? `${n} (recorde: ${best[n]})` : n, () => { lvl = n; qs = mix(QUIZ[n]); qi = hits = 0; quiz(); }))); box.append(d); return; }
-  const w = Object.keys(QUIZ).indexOf(lvl) + 1;
+  const w = Object.keys(QUIZ).indexOf(lvl) + 1; // fechar volta à escolha de nível, sem gravar recorde
+  const x = qb("Fechar quiz ✕", () => { lvl = ""; quiz(); $("#quiz button").focus(); }); x.className = "quiz-close"; box.append(x);
   if (qi === qs.length) {
     const rec = hits * w > (best[lvl] || 0); if (rec) { best[lvl] = hits * w; try { localStorage.setItem("quiz-recordes", JSON.stringify(best)); } catch {} }
     box.append(el("p", { className: "note", textContent: `Nível ${lvl.toLowerCase()}: ${hits} de ${qs.length} acertos, ${pts(hits, w)} de ${qs.length * w}.${rec ? " Novo recorde!" : ` Recorde: ${best[lvl] || 0}.`}` }), qb("Escolher outro nível", () => { lvl = ""; quiz(); })); return; }
