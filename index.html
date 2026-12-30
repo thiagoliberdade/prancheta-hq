@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#16161a">
 <title>Prancheta HQ: guia de fã de Haikyu!!</title>
 <meta name="description" content="Guia de fã não oficial de Haikyu!!: equipes, jogadores, infográficos, dicas de vôlei e links oficiais.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,7 +44,7 @@
 
     <section id="jogadores">
       <h2>Jogadores</h2>
-      <p>Passe o mouse ou toque em um jogador para abrir o cartão dele.</p>
+      <p>Toque em um jogador, ou passe o mouse, para abrir o cartão dele.</p>
       <div class="filters">
         <label>Equipe <select id="fTeam"><option value="">Todas</option></select></label>
         <label>Posição <select id="fPos"><option value="">Todas</option></select></label>
@@ -84,7 +85,7 @@
     <section id="numeros">
       <h2>Infográficos</h2>
       <h3>Quem chega mais perto da rede?</h3>
-      <p>Altura de cada jogador diante da rede masculina adulta, de 2,43 m. Passe o mouse ou toque nas colunas.</p>
+      <p>Altura de cada jogador diante da rede masculina adulta, de 2,43 m. Toque nas colunas ou passe o mouse.</p>
       <div class="scroll"><div id="heights" class="heights"></div></div>
       <p id="heightInfo" class="note" aria-live="polite">Hinata tem 162,8 cm: faltam 80,2 cm até a borda da rede.</p>
       <div class="two">
@@ -115,9 +116,10 @@
 
     <section id="tatica">
       <h2>Desenhe sua tática</h2>
-      <p>Arraste os ímãs e risque a quadra com a caneta.</p>
+      <p>Arraste os ímãs com o dedo ou o mouse. Ligue a caneta para riscar a quadra.</p>
       <div class="court" id="tactic"><b class="net">rede</b><canvas id="ink"></canvas></div>
-      <button class="btn" id="undo" type="button">Desfazer traço</button>
+      <button class="btn" id="pen" type="button" aria-pressed="true">Guardar caneta</button>
+      <button class="btn ghost" id="undo" type="button">Desfazer traço</button>
       <button class="btn ghost" id="clear" type="button">Limpar quadra</button>
     </section>
 

@@ -34,6 +34,7 @@ function list() {
 }
 ["#fTeam", "#fPos", "#fName"].forEach(s => $(s).addEventListener("input", list));
 
+const dedo = matchMedia("(hover:none),(max-width:760px)"); // celular: o cartão vira um painel no rodapé
 /* Cartão ao passar o mouse, focar ou tocar: ímã com o número e silhueta genérica da posição */
 const FIG = { // cabeça, depois braços, tronco e pernas em traços
   C: ["60 42", "M60 68L32 54L30 18M60 68L88 54L90 18M60 66V98M60 98L48 128L50 158M60 98L72 128L70 158"],
@@ -55,14 +56,14 @@ let shown = null;
 function showCard(li) {
   if (!li) { card.hidden = true; shown = null; return; } if (li === shown) return; shown = li;
   const p = PLAYERS.find(x => x.n === li.dataset.n), t = TEAMS[p.e];
-  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p></div>`; card.hidden = false;
+  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p><small>Toque para fechar</small></div>`; card.hidden = false;
   const q = li.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
   card.style.left = Math.max(8, Math.min(innerWidth - w - 8, q.left + 40)) + "px"; card.style.top = (q.top - h - 6 > 70 ? q.top - h - 6 : Math.min(innerHeight - h - 8, q.bottom + 6)) + "px";
 }
 const pick = e => e.target.closest("#players li");
 $("#players").addEventListener("mouseover", e => showCard(pick(e))); $("#players").addEventListener("mouseleave", () => showCard(null));
 $("#players").addEventListener("focusin", e => showCard(pick(e))); $("#players").addEventListener("focusout", () => showCard(null));
-document.addEventListener("click", e => showCard(pick(e))); document.addEventListener("keydown", e => { if (e.key === "Escape") showCard(null); }); addEventListener("scroll", () => showCard(null), { passive: true });
+document.addEventListener("click", e => showCard(pick(e))); document.addEventListener("keydown", e => { if (e.key === "Escape") showCard(null); }); addEventListener("scroll", () => { if (!dedo.matches) showCard(null); }, { passive: true });
 
 /* Frente a frente */
 const vs = [$("#vsA"), $("#vsB")];
@@ -132,6 +133,8 @@ const tm = AB.map((a, i) => {
   tac.append(m); put();
   return () => { [pos[0], pos[1]] = ROT[i]; put(); };
 });
+const pen = $("#pen"), caneta = on => { tac.classList.toggle("riscando", on); pen.setAttribute("aria-pressed", on); pen.textContent = on ? "Guardar caneta" : "Usar caneta"; };
+pen.onclick = () => caneta(!tac.classList.contains("riscando")); caneta(!dedo.matches);
 $("#undo").onclick = () => { strokes.pop(); drawInk(); };
 $("#clear").onclick = () => { strokes = []; drawInk(); tm.forEach(f => f()); };
 
@@ -196,7 +199,7 @@ function chibi(px, py, C, id, name, arms, hop, side) {
   for (const m of [-1, 1]) { if (dark) shape("#fff", oval(m * C * .34 + ex, C * .04, C * .21, C * .25), 0); shape("#111", oval(m * C * .34 + ex, C * .05, C * .13, C * .18), 0); shape("#fff", oval(m * C * .34 + ex + C * .04, -C * .03, C * .05, C * .06), 0); shape("#ff7f7f99", oval(m * C * .6, C * .33, C * .13, C * .08), 0); }
   if (["karasuno", "shiratorizawa", "fukurodani"].includes(id)) shape("#ffc23d", tri(-C * .17 + ex, C * .2, C * .17 + ex, C * .2, ex, C * .5), C * .06);
   else { shape("#4a2a22", oval(ex, C * .24, C * .08, C * .055), 0); c.strokeStyle = "#4a2a22"; c.lineWidth = C * .06; c.beginPath(); c.arc(ex - C * .1, C * .32, C * .1, 0, 3.1); c.moveTo(ex + C * .2, C * .32); c.arc(ex + C * .1, C * .32, C * .1, 0, 3.1); c.stroke(); }
-  c.restore(); c.font = `700 ${C * .62}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  c.restore(); c.font = `700 ${C * (C < 40 ? .76 : .62)}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
   c.lineWidth = C * .2; c.strokeStyle = "#fffaf0"; c.strokeText(name, px, py + C * 1.78); c.fillStyle = "#111"; c.fillText(name, px, py + C * 1.78);
 }
 let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = 0, last = 0;
@@ -205,7 +208,7 @@ function frame(now) {
   let { play, pair } = sceneNow(); let N = play.length - 2;
   if (playing) { time += Math.min(.05, (now - last) / 1000) * .85; if (time >= N + 1.1) { time = 0; scene++; ({ play, pair } = sceneNow()); N = play.length - 2; } } last = now;
   const PATH = play.slice(1), [us, foe] = pair, K = PATH.findIndex(p => p[5]), big = PATH.findLastIndex(p => p[5]);
-  const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2, t = TEAMS[us], R = Math.max(26, w * .017), C = Math.max(30, Math.min(54, w * .027));
+  const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2, t = TEAMS[us], R = Math.max(26, w * .017), C = Math.max(35, Math.min(54, w * .027));
   if (time > big && time < big + 1.35) { // linhas de velocidade no ataque
     c.fillStyle = t.a; const ox = w * .62, oy = h * .56; for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283 + (i * 37 % 11) * .008, r0 = w * (.34 + (i * 53 % 17) / 90), e = .006 + (i * 29 % 7) * .002; c.beginPath(); c.moveTo(ox + Math.cos(a) * r0, oy + Math.sin(a) * r0); c.lineTo(ox + Math.cos(a - e) * w, oy + Math.sin(a - e) * w); c.lineTo(ox + Math.cos(a + e) * w, oy + Math.sin(a + e) * w); c.fill(); }
   }
