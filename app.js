@@ -204,6 +204,14 @@ function chibi(px, py, C, id, name, arms, hop, side) {
 }
 let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = 0, last = 0;
 const ease = x => x * x * (3 - 2 * x);
+// Emblema original do site: escudo com gomos de bola e a inicial do time (não é o emblema das escolas da obra)
+function escudo(x, y, r, t) {
+  const forma = () => { c.beginPath(); c.moveTo(-r * .86, -r * .82); c.quadraticCurveTo(0, -r * 1.16, r * .86, -r * .82); c.lineTo(r * .86, r * .1); c.quadraticCurveTo(r * .74, r * .78, 0, r * 1.1); c.quadraticCurveTo(-r * .74, r * .78, -r * .86, r * .1); c.closePath(); };
+  c.save(); c.translate(x, y); c.lineJoin = "round"; forma(); c.strokeStyle = "#fffaf0"; c.lineWidth = r * .42; c.stroke(); c.fillStyle = t.a; c.fill();
+  c.save(); forma(); c.clip(); c.strokeStyle = t.b; c.lineWidth = r * .2; for (const k of [-1, 1]) { c.beginPath(); c.arc(k * r * 1.5, r * .1, r * .95, 0, 7); c.stroke(); } c.restore();
+  forma(); c.strokeStyle = "#111"; c.lineWidth = r * .13; c.stroke();
+  c.font = `400 ${r * 1.12}px Anton,Impact,sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = t.t; c.fillText(t.n[0], 0, r * .04); c.restore();
+}
 function frame(now) {
   let { play, pair } = sceneNow(); let N = play.length - 2;
   if (playing) { time += Math.min(.05, (now - last) / 1000) * .85; if (time >= N + 1.1) { time = 0; scene++; ({ play, pair } = sceneNow()); N = play.length - 2; } } last = now;
@@ -230,8 +238,10 @@ function frame(now) {
     all.push([q, id, LINEUP[id][i], arms, hop, side]);
   });
   all.sort((a, b) => a[0][1] - b[0][1]).forEach(([p, id, n, arms, hop, side]) => chibi(p[0] * w, p[1] * h, C, id, n, arms, hop, side));
-  c.font = `400 ${Math.min(h * .055, w * .05)}px Anton,Impact,sans-serif`; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = 10; c.strokeStyle = "#fffaf0"; // equipes nos cantos
-  for (const [id, x, al] of [[us, .04, "left"], [foe, .96, "right"]]) { c.textAlign = al; c.strokeText(TEAMS[id].n, w * x, h * .963); c.fillStyle = TEAMS[id].a; c.fillText(TEAMS[id].n, w * x, h * .963); }
+  const fs = Math.min(h * .05, w * .052), er = fs * .72, ty = h * .042; // escudo e nome nos cantos de cima
+  for (const [id, x, d] of [[us, .04, 1], [foe, .96, -1]]) { escudo(w * x + d * er, ty, er, TEAMS[id]);
+    c.font = `400 ${fs}px Anton,Impact,sans-serif`; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = 10; c.strokeStyle = "#fffaf0"; c.textAlign = d > 0 ? "left" : "right";
+    const tx = w * x + d * er * 2.45; c.strokeText(TEAMS[id].n, tx, ty); c.fillStyle = TEAMS[id].a; c.fillText(TEAMS[id].n, tx, ty); }
   const lift = hold ? 0 : Math.sin(k * Math.PI) * (PATH[seg][5] && N > 1 ? .2 : 1), r = R * (.55 + lift * .5);
   c.beginPath(); c.arc(ball[0] + lift * 26, ball[1] + lift * 40, r * .9, 0, 7); c.fillStyle = "#0003"; c.fill();
   c.save(); c.translate(...ball); c.rotate(time * 3); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = "#fffdf4"; c.fill(); c.lineWidth = 4; c.strokeStyle = "#22252b"; c.stroke();
