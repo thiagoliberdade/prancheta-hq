@@ -1,0 +1,219 @@
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, html) => { const e = Object.assign(document.createElement(tag), props); if (html !== undefined) e.innerHTML = html; return e; };
+const cm = v => v.toFixed(1).replace(".", ",");
+const root = document.documentElement;
+let team = "karasuno";
+
+/* Equipes */
+const SPOTS = [[80,80],[50,83],[20,80],[20,20],[50,16],[80,20]]; // três no fundo, três na frente
+function setTeam(id) {
+  team = id; const t = TEAMS[id];
+  root.style.setProperty("--a", t.a); root.style.setProperty("--b", t.b); root.style.setProperty("--t", t.t);
+  document.querySelectorAll("#teamTabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+  const ps = PLAYERS.filter(p => p.e === id).slice(0, 6);
+  const lb = ps.findIndex(p => p.p === "LB"); if (lb > 2) ps.splice(1, 0, ps.splice(lb, 1)[0]); // líbero joga no fundo
+  const mags = ps.map((p, i) => `<span class="mag" style="left:${SPOTS[i][0]}%;top:${SPOTS[i][1]}%">${p.c}<small>${p.n.split(" ").pop()}</small></span>`).join("");
+  $("#teamCard").innerHTML = `<div><h3>${t.n}</h3><p>${t.d}</p><dl><dt>Província</dt><dd>${STAFF[id][0]}</dd><dt>Capitão</dt><dd>${STAFF[id][1]}</dd>${STAFF[id][2] ? `<dt>Treinador</dt><dd>${STAFF[id][2]}</dd>` : ""}<dt>Símbolo</dt><dd>${t.s}</dd><dt>Ponto forte</dt><dd>${t.k}</dd></dl><button class="btn ghost" type="button">Ver jogadores</button></div><div><div class="court">${mags}</div></div>`;
+  $("#teamCard button").onclick = () => { $("#fTeam").value = id; list(); $("#jogadores").scrollIntoView(); };
+}
+for (const [id, t] of Object.entries(TEAMS)) {
+  const b = el("button", { type: "button", textContent: t.n, onclick: () => setTeam(id) });
+  b.dataset.id = id; b.style.cssText = `--ta:${t.a};--tb:${t.b};--tt:${t.t}`;
+  $("#teamTabs").append(b);
+  $("#fTeam").append(new Option(t.n, id));
+}
+for (const [k, v] of Object.entries(POS)) $("#fPos").append(new Option(v, k));
+
+/* Jogadores */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+function list() {
+  const e = $("#fTeam").value, p = $("#fPos").value, q = norm($("#fName").value.trim());
+  const r = PLAYERS.filter(x => (!e || x.e === e) && (!p || x.p === p) && (!q || norm(x.n).includes(q) || String(x.c) === q));
+  $("#count").textContent = r.length ? `${r.length} ${r.length === 1 ? "jogador" : "jogadores"}` : "Ninguém com esses filtros. Tente outra equipe ou posição.";
+  $("#players").innerHTML = r.map(x => { const t = TEAMS[x.e]; return `<li tabindex="0" data-n="${x.n}"><span class="mag" style="--ma:${t.a};--mb:${t.b};--mt:${t.t}">${x.c}</span><span><b>${x.n}</b>${t.n}, ${POS[x.p].toLowerCase()}<br>${cm(x.h)} cm<em>${NOTES[x.n]}</em></span></li>`; }).join("");
+}
+["#fTeam", "#fPos", "#fName"].forEach(s => $(s).addEventListener("input", list));
+
+/* Cartão ao passar o mouse, focar ou tocar: ímã com o número e silhueta genérica da posição */
+const FIG = { // cabeça, depois braços, tronco e pernas em traços
+  C: ["60 42", "M60 68L32 54L30 18M60 68L88 54L90 18M60 66V98M60 98L48 128L50 158M60 98L72 128L70 158"],
+  L: ["60 46", "M60 72L30 58L44 24M60 72L90 58L76 24M60 70V98M60 98L46 126L44 160M60 98L74 126L78 160"],
+  P: ["58 36", "M58 58L84 44L92 14M58 58L36 52L22 32M58 54L62 98M62 98L44 118L28 142M62 98L78 122L64 148"],
+  O: ["62 36", "M62 58L36 44L28 14M62 58L84 52L98 32M62 54L58 98M58 98L76 118L92 142M58 98L42 122L56 148"],
+  LB: ["48 62", "M50 82L72 100L98 96M50 82L68 106L98 98M50 80L38 118M38 118L64 130L56 160M38 118L22 134L26 160"]
+};
+const BALL = { C: "60 8", L: "60 10", P: "98 2", O: "22 2", LB: "106 82" };
+function art(p) {
+  const t = TEAMS[p.e], [hx, hy] = FIG[p.p][0].split(" "), [bx, by] = BALL[p.p].split(" ");
+  return `<svg viewBox="0 0 270 180" aria-hidden="true"><rect width="270" height="180" fill="${t.b}"/><path d="M150 0h120v180H110z" fill="#fffaf0"/>
+  <circle cx="74" cy="97" r="54" fill="#0004"/><circle cx="70" cy="90" r="52" fill="${t.a}" stroke="#111" stroke-width="6"/><circle cx="70" cy="90" r="42" fill="none" stroke="${t.b}" stroke-width="5"/>
+  <text x="70" y="111" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="56" fill="${t.t}">${p.c}</text>
+  <g transform="translate(150 14)"><path d="${FIG[p.p][1]}" fill="none" stroke="#111" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="12" fill="#111"/><circle cx="${bx}" cy="${by}" r="9" fill="#fff" stroke="#111" stroke-width="4"/></g></svg>`;
+}
+const card = el("div", { id: "card", className: "card", hidden: true }); card.setAttribute("role", "tooltip"); document.body.append(card);
+let shown = null;
+function showCard(li) {
+  if (!li) { card.hidden = true; shown = null; return; } if (li === shown) return; shown = li;
+  const p = PLAYERS.find(x => x.n === li.dataset.n), t = TEAMS[p.e];
+  card.innerHTML = `${art(p)}<div style="background:${t.a};color:${t.t}"><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}, ${cm(p.h)} cm</span><p>${NOTES[p.n]}</p></div>`; card.hidden = false;
+  const q = li.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight;
+  card.style.left = Math.max(8, Math.min(innerWidth - w - 8, q.left + 40)) + "px"; card.style.top = (q.top - h - 6 > 70 ? q.top - h - 6 : Math.min(innerHeight - h - 8, q.bottom + 6)) + "px";
+}
+const pick = e => e.target.closest("#players li");
+$("#players").addEventListener("mouseover", e => showCard(pick(e))); $("#players").addEventListener("mouseleave", () => showCard(null));
+$("#players").addEventListener("focusin", e => showCard(pick(e))); $("#players").addEventListener("focusout", () => showCard(null));
+document.addEventListener("click", e => showCard(pick(e))); document.addEventListener("keydown", e => { if (e.key === "Escape") showCard(null); }); addEventListener("scroll", () => showCard(null), { passive: true });
+
+/* Frente a frente */
+const vs = [$("#vsA"), $("#vsB")];
+PLAYERS.forEach(p => vs.forEach(s => s.append(new Option(`${p.n} (${TEAMS[p.e].n})`, p.n))));
+vs[0].value = "Shoyo Hinata"; vs[1].value = "Wakatoshi Ushijima";
+function duel() {
+  const [a, b] = vs.map(s => PLAYERS.find(p => p.n === s.value)), d = Math.abs(a.h - b.h);
+  $("#duel").innerHTML = [a, b].map(p => { const t = TEAMS[p.e]; return `<div style="background:${t.a};color:${t.t};border-bottom-color:${t.b}"><strong>${p.c}</strong><b>${p.n}</b><span>${t.n}, ${POS[p.p].toLowerCase()}</span><span>${cm(p.h)} cm</span><p>${NOTES[p.n]}</p></div>`; }).join("<i>VS</i>");
+  $("#duelInfo").textContent = a === b ? "Escolha dois jogadores diferentes." : d ? `${(a.h > b.h ? a : b).n} é ${cm(d)} cm mais alto.` : "Os dois têm a mesma altura.";
+}
+vs.forEach(s => s.addEventListener("input", duel)); duel();
+$("#seasons").innerHTML = SEASONS.map(([y, n, d]) => `<li><b>${y}</b><div><h3>${n}</h3><p>${d}</p></div></li>`).join("");
+
+/* Infográficos */
+[...PLAYERS].sort((a, b) => a.h - b.h).forEach(p => {
+  const t = TEAMS[p.e], b = el("button", { type: "button", textContent: p.c });
+  b.setAttribute("aria-label", `${p.n}, ${cm(p.h)} cm`);
+  b.style.cssText = `height:${p.h / 243 * 339}px;background:${t.a};color:${t.t};border-top-color:${t.b}`;
+  const show = () => {
+    document.querySelectorAll(".heights .on").forEach(x => x.classList.remove("on")); b.classList.add("on");
+    $("#heightInfo").textContent = `${p.n} (${t.n}) tem ${cm(p.h)} cm: faltam ${cm(243 - p.h)} cm até a borda da rede.`;
+  };
+  b.onmouseenter = b.onfocus = b.onclick = show;
+  $("#heights").append(b);
+});
+const bar = (label, pct, color, val) => `<div class="bar"><span>${label}</span><i style="width:${pct}%;background:${color}"></i><b>${val}</b></div>`;
+$("#avg").innerHTML = Object.entries(TEAMS).map(([id, t]) => { const h = PLAYERS.filter(p => p.e === id).map(p => p.h), m = h.reduce((a, b) => a + b) / h.length; return [m, t]; })
+  .sort((a, b) => b[0] - a[0]).map(([m, t]) => bar(t.n, m / 2, t.a, cm(m) + " cm")).join("");
+$("#posChart").innerHTML = Object.entries(POS).map(([k, v]) => { const n = PLAYERS.filter(p => p.p === k).length; return bar(v, n * 10, "var(--a)", n); }).join("");
+
+/* Dicas e curiosidades */
+const acc = ([t, d], i) => `<details${i ? "" : " open"}><summary>${t}</summary><p>${d}</p></details>`;
+$("#tips").innerHTML = TIPS.map(acc).join("");
+$("#facts").innerHTML = FACTS.map(acc).join("");
+
+/* Rodízio: índice 0 = posição 1 */
+const ROT = [[80,78],[80,20],[50,20],[20,20],[20,78],[50,78]];
+const ROLE = ["Levantador","Ponteiro","Central","Oposto","Ponteiro","Central"], AB = ["L","P1","C1","O","P2","C2"];
+let turn = 0;
+const rm = AB.map(a => { const m = el("span", { className: "mag", textContent: a }); $("#rot").append(m); return m; });
+function rotate() {
+  rm.forEach((m, i) => { const p = (i - turn % 6 + 6) % 6; m.style.left = ROT[p][0] + "%"; m.style.top = ROT[p][1] + "%"; });
+  const s = turn % 6; $("#rotInfo").textContent = `No saque: ${ROLE[s].toLowerCase()} (${AB[s]}).`;
+}
+$("#rotate").onclick = () => { turn++; rotate(); };
+
+/* Prancheta tática */
+const tac = $("#tactic"), ink = $("#ink"), ic = ink.getContext("2d"); let strokes = [];
+const at = e => { const r = ink.getBoundingClientRect(); return [Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (e.clientY - r.top) / r.height))]; };
+function drawInk() {
+  const w = ink.width = ink.clientWidth * 2, h = ink.height = ink.clientHeight * 2;
+  ic.lineWidth = 9; ic.lineCap = ic.lineJoin = "round"; ic.strokeStyle = "#1c3fae";
+  for (const s of strokes) { ic.beginPath(); s.forEach(([x, y]) => ic.lineTo(x * w, y * h)); ic.stroke(); }
+}
+let cur = null;
+ink.onpointerdown = e => { ink.setPointerCapture(e.pointerId); cur = [at(e)]; strokes.push(cur); };
+ink.onpointermove = e => { if (cur) { cur.push(at(e)); drawInk(); } };
+ink.onpointerup = ink.onpointercancel = () => { cur = null; };
+const tm = AB.map((a, i) => {
+  const m = el("button", { type: "button", className: "mag", textContent: a }); m.setAttribute("aria-label", `${ROLE[i]}, mova com as setas`);
+  const pos = [...ROT[i]]; const put = () => { m.style.left = pos[0] + "%"; m.style.top = pos[1] + "%"; };
+  let drag = false;
+  m.onpointerdown = e => { drag = true; m.setPointerCapture(e.pointerId); };
+  m.onpointermove = e => { if (drag) { const [x, y] = at(e); pos[0] = x * 100; pos[1] = y * 100; put(); } };
+  m.onpointerup = m.onpointercancel = () => { drag = false; };
+  m.onkeydown = e => { const d = { ArrowLeft: [-3, 0], ArrowRight: [3, 0], ArrowUp: [0, -3], ArrowDown: [0, 3] }[e.key]; if (d) { e.preventDefault(); d.forEach((v, k) => pos[k] = Math.min(100, Math.max(0, pos[k] + v))); put(); } };
+  tac.append(m); put();
+  return () => { [pos[0], pos[1]] = ROT[i]; put(); };
+});
+$("#undo").onclick = () => { strokes.pop(); drawInk(); };
+$("#clear").onclick = () => { strokes = []; drawInk(); tm.forEach(f => f()); };
+
+/* Quiz com níveis */
+const mix = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
+let qs = [], qi = 0, hits = 0, lvl = "";
+const qb = (textContent, onclick) => el("button", { type: "button", textContent, onclick });
+function quiz() {
+  const box = $("#quiz"); box.innerHTML = "";
+  if (!lvl) { const d = el("div", { className: "levels" }); Object.keys(QUIZ).forEach(n => d.append(qb(n, () => { lvl = n; qs = mix(QUIZ[n]); qi = hits = 0; quiz(); }))); box.append(d); return; }
+  const w = Object.keys(QUIZ).indexOf(lvl) + 1;
+  if (qi === qs.length) { box.append(el("p", { className: "note", textContent: `Nível ${lvl.toLowerCase()}: ${hits} de ${qs.length} acertos, ${hits * w} pontos.` }), qb("Escolher outro nível", () => { lvl = ""; quiz(); })); return; }
+  const [q, opts] = qs[qi]; box.append(el("p", { textContent: `${lvl}, ${qi + 1} de ${qs.length}: ${q}` }));
+  const bs = mix(opts).map(o => qb(o, e => {
+    const ok = o === opts[0]; if (ok) hits++; bs.forEach(b => { b.disabled = true; if (b.textContent === opts[0]) b.className = "ok"; }); if (!ok) e.target.className = "no";
+    const n = qb(qi + 1 < qs.length ? "Próxima pergunta" : "Ver resultado", () => { qi++; quiz(); }); box.append(n); n.focus();
+  }));
+  box.append(...bs);
+}
+
+/* Abertura: jogada original vista de cima, com mascotes originais das equipes e traços de caneta */
+const cv = $("#rally"), c = cv.getContext("2d");
+const PATH = [[.93,.36,"Saque"],[.24,.48,"Recepção"],[.45,.18,"Levantamento"],[.44,.52,"Ataque!"],[.72,.62,"Ponto!"]];
+const HOME = [[.11,.24],[.24,.66],[.11,.72],[.35,.20],[.33,.44],[.36,.76]], AWAY = [[.88,.70],[.87,.44],[.80,.20],[.59,.20],[.59,.47],[.59,.74]];
+// Mascotes: cor da cabeça, cor do rosto e desenho próprio de cada um
+const PET = { karasuno: ["#34343f", "#34343f"], nekoma: ["#f0d9b8", "#fff6e6"], seijoh: ["#d5efcf", "#f3fff0"], shiratorizawa: ["#fff", "#fff"], fukurodani: ["#a8825c", "#fbeed8"], inarizaki: ["#e8823a", "#fff6ea"] };
+function chibi(px, py, C, id, name, arms, hop, side) {
+  const t = TEAMS[id], [h1, h2] = PET[id], S = "#111", y0 = py - hop;
+  const shape = (fill, f, lw = C * .1) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); if (lw) { c.lineWidth = lw; c.strokeStyle = S; c.stroke(); } };
+  const tri = (a, b, d, e, f, g) => () => { c.moveTo(a, b); c.lineTo(d, e); c.lineTo(f, g); c.closePath(); };
+  const oval = (x, y, rx, ry, a = 0) => () => c.ellipse(x, y, rx, ry, a, 0, 7);
+  c.save(); c.lineJoin = c.lineCap = "round"; c.translate(px, py); shape("#0003", oval(0, C * 1.3, C * (.75 - hop / C * .15), C * .2), 0); c.translate(0, y0 - py);
+  for (const m of [-1, 1]) { shape(h1, oval(m * C * .27, C * 1.18, C * .2, C * .15)); // pés e braços
+    c.strokeStyle = S; c.lineWidth = C * .34; const ax = m * C * .45, ay = C * .72, bx = m * C * (arms ? .95 : .72), by = arms ? -C * .35 : C * 1.0;
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = h1; c.lineWidth = C * .18; c.stroke(); }
+  shape(t.a, oval(0, C * .82, C * .52, C * .42)); shape(t.b, oval(0, C * .58, C * .42, C * .12), C * .06);
+  if (id === "nekoma" || id === "inarizaki") for (const m of [-1, 1]) { shape(h1, tri(m * C * .82, -C * .25, m * C * .72, -C * 1.12, m * C * .18, -C * .72)); shape(t.a, tri(m * C * .68, -C * .5, m * C * .64, -C * .88, m * C * .36, -C * .7), 0); }
+  if (id === "fukurodani") for (const m of [-1, 1]) shape(h1, tri(m * C * .8, -C * .3, m * C * .88, -C * .98, m * C * .3, -C * .7));
+  if (id === "karasuno") shape(h1, () => { c.moveTo(-C * .3, -C * .65); c.quadraticCurveTo(-C * .2, -C * 1.1, C * .1, -C * 1.14); c.quadraticCurveTo(0, -C * .95, C * .3, -C * .68); });
+  if (id === "shiratorizawa") shape(t.b, () => { c.moveTo(-C * .3, -C * .65); c.lineTo(-C * .38, -C * 1.05); c.lineTo(-C * .08, -C * .85); c.lineTo(C * .06, -C * 1.12); c.lineTo(C * .32, -C * .65); });
+  if (id === "seijoh") for (const m of [-1, 1]) shape(t.a, oval(m * C * .26, -C * .98, C * .3, C * .15, m * -.5));
+  shape(h1, oval(0, 0, C * .92, C * .8));
+  if (h2 !== h1) for (const m of [-1, 1]) shape(h2, oval(m * C * .34, id === "fukurodani" ? C * .02 : C * .26, C * .38, C * (id === "fukurodani" ? .42 : .34)), 0);
+  const dark = id === "karasuno", ex = side * C * .06; // olhos, bochechas e focinho ou bico
+  for (const m of [-1, 1]) { if (dark) shape("#fff", oval(m * C * .34 + ex, C * .04, C * .21, C * .25), 0); shape("#111", oval(m * C * .34 + ex, C * .05, C * .13, C * .18), 0); shape("#fff", oval(m * C * .34 + ex + C * .04, -C * .03, C * .05, C * .06), 0); shape("#ff7f7f99", oval(m * C * .6, C * .33, C * .13, C * .08), 0); }
+  if (["karasuno", "shiratorizawa", "fukurodani"].includes(id)) shape("#ffc23d", tri(-C * .17 + ex, C * .2, C * .17 + ex, C * .2, ex, C * .5), C * .06);
+  else { shape("#4a2a22", oval(ex, C * .24, C * .08, C * .055), 0); c.strokeStyle = "#4a2a22"; c.lineWidth = C * .06; c.beginPath(); c.arc(ex - C * .1, C * .32, C * .1, 0, 3.1); c.moveTo(ex + C * .2, C * .32); c.arc(ex + C * .1, C * .32, C * .1, 0, 3.1); c.stroke(); }
+  c.restore(); c.font = `700 ${C * .62}px "Barlow Condensed",sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";
+  c.lineWidth = C * .2; c.strokeStyle = "#fffaf0"; c.strokeText(name, px, py + C * 1.78); c.fillStyle = "#111"; c.fillText(name, px, py + C * 1.78);
+}
+let playing = !matchMedia("(prefers-reduced-motion:reduce)").matches, time = playing ? 0 : 3.6, last = 0;
+const ease = x => x * x * (3 - 2 * x);
+function frame(now) {
+  if (playing) { time = (time + Math.min(.05, (now - last) / 1000) * .85) % 5; } last = now;
+  const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2, t = TEAMS[team], R = Math.max(26, w * .017), C = Math.max(30, Math.min(54, w * .027)), foe = RIVAL[team];
+  if (time > 3 && time < 4.35) { // linhas de velocidade no ataque
+    c.fillStyle = t.a; const ox = w * .62, oy = h * .56; for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283 + (i * 37 % 11) * .008, r0 = w * (.34 + (i * 53 % 17) / 90), e = .006 + (i * 29 % 7) * .002; c.beginPath(); c.moveTo(ox + Math.cos(a) * r0, oy + Math.sin(a) * r0); c.lineTo(ox + Math.cos(a - e) * w, oy + Math.sin(a - e) * w); c.lineTo(ox + Math.cos(a + e) * w, oy + Math.sin(a + e) * w); c.fill(); }
+  }
+  c.strokeStyle = "#fff"; c.lineWidth = 9; c.strokeRect(w * .04, h * .08, w * .92, h * .84);
+  for (const x of [.347, .653]) { c.beginPath(); c.moveTo(w * x, h * .08); c.lineTo(w * x, h * .92); c.stroke(); }
+  c.strokeStyle = "#22252b"; c.lineWidth = 12; c.beginPath(); c.moveTo(w / 2, h * .04); c.lineTo(w / 2, h * .96); c.stroke();
+  const seg = Math.min(3, Math.floor(time)), k = Math.min(1, time - seg), hold = time >= 4;
+  const P = (i, f) => { const a = PATH[i], b = PATH[i + 1]; return [(a[0] + (b[0] - a[0]) * f) * w, (a[1] + (b[1] - a[1]) * f) * h]; };
+  c.strokeStyle = "#111"; c.lineWidth = 7; c.setLineDash([22, 18]); c.beginPath(); c.moveTo(...P(0, 0));
+  for (let i = 0; i < seg; i++) c.lineTo(...P(i, 1)); const ball = P(seg, hold ? 1 : k); c.lineTo(...ball); c.stroke(); c.setLineDash([]);
+  const go = (from, to, s) => { const f = ease(Math.max(0, Math.min(1, time - s))); return [from[0] + (to[0] - from[0]) * f, from[1] + (to[1] - from[1]) * f]; };
+  const idle = i => Math.abs(Math.sin(time * Math.PI * 2 / 5 * 4 + i)) * C * .1, near = (a, b) => time > a && time < b;
+  const all = AWAY.map((p, i) => [p, foe, LINEUP[foe][i], i > 2 && near(2.8, 3.4), i > 2 && near(2.8, 3.4) ? Math.sin((time - 2.8) / .6 * Math.PI) * C * .7 : idle(i + 3), -1]);
+  HOME.forEach((p, i) => { const q = i === 1 ? go(p, [.23, .55], 0) : i === 3 ? go(p, [.44, .25], 1) : i === 5 ? go(p, [.41, .60], 2) : p;
+    all.push([q, team, LINEUP[team][i], i === 1 && near(.7, 1.2) || i === 3 && near(1.6, 2.3) || i === 5 && near(2.6, 3.4), i === 5 && near(2.6, 3.4) ? Math.sin((time - 2.6) / .8 * Math.PI) * C * .9 : idle(i), 1]); });
+  all.sort((a, b) => a[0][1] - b[0][1]).forEach(([p, id, n, arms, hop, side]) => chibi(p[0] * w, p[1] * h, C, id, n, arms, hop, side));
+  c.font = `400 ${Math.min(h * .055, w * .05)}px Anton,Impact,sans-serif`; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = 10; c.strokeStyle = "#fffaf0"; // equipes nos cantos
+  for (const [id, x, al] of [[team, .04, "left"], [foe, .96, "right"]]) { c.textAlign = al; c.strokeText(TEAMS[id].n, w * x, h * .963); c.fillStyle = TEAMS[id].a; c.fillText(TEAMS[id].n, w * x, h * .963); }
+  const lift = hold ? 0 : Math.sin(k * Math.PI) * (seg === 3 ? .2 : 1), r = R * (.55 + lift * .5);
+  c.beginPath(); c.arc(ball[0] + lift * 26, ball[1] + lift * 40, r * .9, 0, 7); c.fillStyle = "#0003"; c.fill();
+  c.save(); c.translate(...ball); c.rotate(time * 3); c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = "#fffdf4"; c.fill(); c.lineWidth = 4; c.strokeStyle = "#22252b"; c.stroke();
+  for (let i = 0; i < 3; i++) { c.rotate(Math.PI * 2 / 3); c.beginPath(); c.arc(r, 0, r, Math.PI * .67, Math.PI); c.stroke(); } c.restore();
+  if (hold) { c.beginPath(); c.arc(...ball, R * (1 + (time - 4) * 2), 0, 7); c.strokeStyle = "#c51f1f"; c.lineWidth = 9; c.stroke(); }
+  $("#phase").textContent = PATH[hold ? 4 : seg][2];
+  requestAnimationFrame(frame);
+}
+const pl = () => $("#pause").textContent = playing ? "Pausar jogada" : "Rodar jogada";
+$("#pause").onclick = () => { playing = !playing; pl(); };
+
+setTeam(team); list(); rotate(); quiz(); drawInk(); pl(); addEventListener("resize", drawInk); requestAnimationFrame(frame);

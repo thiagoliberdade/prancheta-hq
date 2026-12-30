@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prancheta HQ: guia de fã de Haikyu!!</title>
+<meta name="description" content="Guia de fã não oficial de Haikyu!!: equipes, jogadores, infográficos, dicas de vôlei e links oficiais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@500;700;800&family=Barlow:wght@400;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#equipes">Pular para o conteúdo</a>
+<div class="board">
+  <div class="clip" aria-hidden="true"><i></i></div>
+  <nav aria-label="Seções">
+    <a href="#equipes">Equipes</a><a href="#jogadores">Jogadores</a><a href="#duelo">Frente a frente</a><a href="#temporadas">Temporadas</a><a href="#numeros">Infográficos</a><a href="#dicas">Dicas</a><a href="#tatica">Sua tática</a><a href="#curiosidades">Curiosidades</a><a href="#assistir">Ver e ler</a><a href="atleta.html">Crie seu atleta</a>
+  </nav>
+  <main>
+    <header class="hero">
+      <canvas id="rally" role="img" aria-label="Animação de uma jogada de vôlei com mascotes das equipes e os nomes dos jogadores"></canvas>
+      <div class="hero-text">
+        <h1>A bola ainda não caiu.</h1>
+        <p>Um guia de fã de Haikyu!! desenhado na prancheta do técnico.</p>
+        <a class="btn" href="#equipes">Escolher equipe</a>
+        <button class="btn ghost" id="pause" type="button">Pausar jogada</button>
+      </div>
+      <p class="callout" id="phase" aria-hidden="true"></p>
+    </header>
+
+    <section id="equipes">
+      <h2>Equipes</h2>
+      <p>Escolha uma escola e a prancheta inteira veste as cores dela.</p>
+      <div class="tabs" id="teamTabs" role="group" aria-label="Escolher equipe"></div>
+      <article id="teamCard" class="team" aria-live="polite"></article>
+    </section>
+
+    <section id="jogadores">
+      <h2>Jogadores</h2>
+      <p>Passe o mouse ou toque em um jogador para abrir o cartão dele.</p>
+      <div class="filters">
+        <label>Equipe <select id="fTeam"><option value="">Todas</option></select></label>
+        <label>Posição <select id="fPos"><option value="">Todas</option></select></label>
+        <label>Buscar <input id="fName" type="search" placeholder="Nome ou número"></label>
+      </div>
+      <p id="count" aria-live="polite"></p>
+      <ul id="players" class="players"></ul>
+    </section>
+
+    <section id="duelo">
+      <h2>Frente a frente</h2>
+      <p>Coloque dois jogadores lado a lado.</p>
+      <div class="filters"><label>Primeiro <select id="vsA"></select></label><label>Segundo <select id="vsB"></select></label></div>
+      <div id="duel" class="duel"></div>
+      <p id="duelInfo" class="note" aria-live="polite"></p>
+    </section>
+
+    <section id="temporadas">
+      <h2>Por onde começar</h2>
+      <p>A ordem do anime, sem contar quem vence.</p>
+      <ol id="seasons" class="seasons"></ol>
+      <a class="btn" href="#assistir">Ver onde assistir</a>
+    </section>
+
+    <section id="numeros">
+      <h2>Infográficos</h2>
+      <h3>Quem chega mais perto da rede?</h3>
+      <p>Altura de cada jogador diante da rede masculina adulta, de 2,43 m. Passe o mouse ou toque nas colunas.</p>
+      <div class="scroll"><div id="heights" class="heights"></div></div>
+      <p id="heightInfo" class="note" aria-live="polite">Hinata tem 162,8 cm: faltam 80,2 cm até a borda da rede.</p>
+      <div class="two">
+        <div><h3>Altura média por equipe</h3><div id="avg"></div></div>
+        <div><h3>Posições na lista</h3><div id="posChart"></div></div>
+      </div>
+      <p class="small">Alturas do início da história (abril de 2012). As médias consideram só os jogadores listados aqui, não os elencos completos.</p>
+    </section>
+
+    <section id="dicas">
+      <h2>Dicas de vôlei</h2>
+      <div class="two">
+        <div id="tips"></div>
+        <div>
+          <h3>Entenda o rodízio</h3>
+          <p>Ao recuperar o saque, a equipe gira uma posição no sentido horário. Quem chega à posição 1 saca.</p>
+          <div class="court mini" id="rot"><b class="net">rede</b></div>
+          <button class="btn" id="rotate" type="button">Girar uma posição</button>
+          <p id="rotInfo" class="note" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tatica">
+      <h2>Desenhe sua tática</h2>
+      <p>Arraste os ímãs e risque a quadra com a caneta.</p>
+      <div class="court" id="tactic"><b class="net">rede</b><canvas id="ink"></canvas></div>
+      <button class="btn" id="undo" type="button">Desfazer traço</button>
+      <button class="btn ghost" id="clear" type="button">Limpar quadra</button>
+    </section>
+
+    <section id="curiosidades">
+      <h2>Curiosidades</h2>
+      <p class="small">Contém informações gerais da obra, sem revelar resultados de partidas.</p>
+      <div id="facts"></div>
+      <h3 id="teste">Quiz de Haikyu!!</h3>
+      <p>Escolha o nível. Cada acerto vale de 1 a 4 pontos, conforme a dificuldade.</p>
+      <div id="quiz" class="quiz"></div>
+    </section>
+
+    <section id="assistir">
+      <h2>Ver e ler</h2>
+      <p>Links de serviços e editoras licenciados. O catálogo pode mudar conforme o país.</p>
+      <div class="links">
+        <a href="https://www.crunchyroll.com/pt-br/search?q=haikyu" target="_blank" rel="noopener"><b>Assistir na Crunchyroll</b><span>Busca pela série no catálogo brasileiro</span></a>
+        <a href="https://www.justwatch.com/br/serie/haikiyu" target="_blank" rel="noopener"><b>Comparar onde assistir</b><span>JustWatch mostra os serviços disponíveis no Brasil</span></a>
+        <a href="https://www.companhiadasletras.com.br/livro/9786555942057/haikyu-vol-02-big" target="_blank" rel="noopener"><b>Mangá em português</b><span>Edição BIG da JBC, na Companhia das Letras</span></a>
+        <a href="https://www.viz.com/haikyu" target="_blank" rel="noopener"><b>Mangá em inglês</b><span>Página oficial da VIZ, com prévia gratuita</span></a>
+        <a href="https://mangaplus.shueisha.co.jp/" target="_blank" rel="noopener"><b>MANGA Plus</b><span>Plataforma da Shueisha, editora original</span></a>
+      </div>
+    </section>
+  </main>
+  <footer>Projeto de fã, não oficial e sem fins comerciais. Haikyu!! é uma obra de Haruichi Furudate, publicada pela Shueisha. Este site não hospeda capítulos, episódios nem imagens da obra. Dados dos jogadores: <a href="https://tiendahaikyuu.com/en/characters/" target="_blank" rel="noopener">Tienda Haikyuu</a>.</footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
